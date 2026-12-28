@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a LeoIT Digital customer account to explore software products, request quotes, and track enquiries.">
+  <meta name="theme-color" content="#080D24">
+  <title>Customer Registration | LeoIT Digital</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site-config.js" defer></script>
+  <script src="/script.js" defer></script>
+  <script src="/account.js" defer></script>
+</head>
+<body>
+  <div class="topbar"><div class="container topbar-inner"><div class="topbar-contact"><a href="tel:+919632873237" data-config-phone data-config-prefix="☎ ">☎ +91 96328 73237</a><a href="mailto:contact@example.com" data-config-email data-config-prefix="✉ ">✉ contact@example.com</a></div><div class="social-links" aria-label="Social links"><a href="https://www.linkedin.com/" data-config-linkedin aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56c0 .95.79 1.72 1.77 1.72h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0Z"/></svg></a><a href="https://www.instagram.com/" data-config-instagram aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z"/></svg></a><a href="https://www.facebook.com/" data-config-facebook aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.76l.41-3.2H13.5V8.56c0-.93.26-1.56 1.6-1.56h1.7V4.14A22.6 22.6 0 0 0 14.32 4c-2.47 0-4.16 1.5-4.16 4.27v2.33H7.37v3.2h2.79V22h3.34Z"/></svg></a></div></div></div>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html" aria-label="LeoIT Digital home"><span class="brand-mark" aria-hidden="true">L<span class="brand-mark-accent">D</span></span><span>LeoIT Digital</span></a>
+      <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
+        <a href="/index.html">Home</a><a href="/about.html">About Us</a><a href="/services.html">Services</a><a href="/products.html">Products</a><a href="/downloads.html">Downloads</a><a href="/contact.html">Contact</a><a href="/login.html">Login</a><a href="/portal.html">Customer Portal</a>
+      </nav>
+      <div class="nav-actions"><a class="button button-sm" href="/login.html">Sign in</a><button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button></div>
+    </div>
+  </header>
+  <main>
+    <section class="page-banner"><div class="container"><p class="eyebrow">Customer Onboarding</p><h1>Create your LeoIT Digital account</h1><p>Tell us which product or service you’re exploring and get instant access to your customer portal.</p></div></section>
+    <section class="section"><div class="container account-shell">
+      <div class="account-card">
+        <h2>Registration details</h2>
+        <p class="account-note">Fields marked * are required. Public registration always provisions a standard <code>customer</code> role.</p>
+        <form data-register-form>
+          <div class="form-grid">
+            <div class="field"><label for="register-name">Full name *</label><input id="register-name" name="full_name" autocomplete="name" required maxlength="100"></div>
+            <div class="field"><label for="register-email">Email *</label><input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+            <div class="field"><label for="register-phone">Phone *</label><input id="register-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30"></div>
+            <div class="field"><label for="register-company">Company / organization *</label><input id="register-company" name="company" autocomplete="organization" required maxlength="150"></div>
+            <div class="field field-full"><label for="register-interest">Product or service of interest *</label><select id="register-interest" name="primary_interest_slug" data-catalog-select required disabled><option value="">Loading products and services…</option></select></div>
+            <div class="field field-full"><label for="register-address1">Address line 1 *</label><input id="register-address1" name="address_line1" autocomplete="address-line1" required maxlength="200"></div>
+            <div class="field field-full"><label for="register-address2">Address line 2</label><input id="register-address2" name="address_line2" autocomplete="address-line2" maxlength="200"></div>
+            <div class="field"><label for="register-city">City / town *</label><input id="register-city" name="city" autocomplete="address-level2" required maxlength="100"></div>
+            <div class="field"><label for="register-state">State / province *</label><input id="register-state" name="state" autocomplete="address-level1" required maxlength="100"></div>
+            <div class="field"><label for="register-postal">Postal code *</label><input id="register-postal" name="postal_code" autocomplete="postal-code" required maxlength="20"></div>
+            <div class="field"><label for="register-country">Country *</label><input id="register-country" name="country" autocomplete="country-name" value="India" required maxlength="100"></div>
+            <div class="field">
+              <label for="register-password">Password *</label>
+              <div class="password-wrap">
+                <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                <button class="password-toggle" type="button" data-password-toggle aria-pressed="false" aria-label="Toggle password visibility">Show</button>
+              </div>
+              <span class="account-note">Use at least 12 characters.</span>
+            </div>
+            <div class="field">
+              <label for="register-password-confirm">Confirm password *</label>
+              <div class="password-wrap">
+                <input id="register-password-confirm" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                <button class="password-toggle" type="button" data-password-toggle aria-pressed="false" aria-label="Toggle confirm password visibility">Show</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions"><button class="button" type="submit" data-catalog-submit disabled>Create customer account</button></div>
+          <p class="form-status" data-catalog-form-status aria-live="polite"></p>
+        </form>
+        <p class="auth-links">Already registered? <a href="/login.html">Sign in</a>.</p>
+      </div>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="brand footer-brand" href="/index.html"><span class="brand-mark" aria-hidden="true">L<span class="brand-mark-accent">D</span></span><span>LeoIT Digital</span></a><p class="footer-about">Innovative software, intelligent applications, and dependable digital solutions for growing businesses.</p></div><div class="footer-column"><h3>Company</h3><ul><li><a href="/about.html">About us</a></li><li><a href="/services.html">Services</a></li><li><a href="/products.html">Products</a></li><li><a href="/contact.html">Contact</a></li></ul></div><div class="footer-column"><h3>Customer access</h3><ul><li><a href="/register.html">Create account</a></li><li><a href="/login.html">Sign in</a></li><li><a href="/portal.html">Enquiry portal</a></li></ul></div><div class="footer-column"><h3>Get in touch</h3><ul><li><a href="tel:+919632873237" data-config-phone>+91 96328 73237</a></li><li><a href="mailto:contact@example.com" data-config-email>contact@example.com</a></li></ul></div><div></div></div><div class="footer-bottom"><span>© <span data-current-year></span> LeoIT Digital. All rights reserved.</span><div class="footer-legal"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms &amp; Conditions</a></div></div></div></footer>
+</body>
+</html>

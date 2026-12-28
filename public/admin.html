@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Restricted LeoIT Digital Enterprise Super-Admin Console covering overview, products, services, downloads, customers, enquiries, messages, reports, analytics, and settings.">
+  <meta name="theme-color" content="#080D24">
+  <title>Admin Dashboard | LeoIT Digital</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site-config.js" defer></script>
+  <script src="/script.js" defer></script>
+  <script src="/account.js" defer></script>
+</head>
+<body>
+  <div class="topbar"><div class="container topbar-inner"><div class="topbar-contact"><a href="tel:+919632873237" data-config-phone data-config-prefix="☎ ">☎ +91 96328 73237</a><a href="mailto:contact@example.com" data-config-email data-config-prefix="✉ ">✉ contact@example.com</a></div><div class="social-links" aria-label="Social links"><a href="https://www.linkedin.com/" data-config-linkedin aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56c0 .95.79 1.72 1.77 1.72h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0Z"/></svg></a><a href="https://www.instagram.com/" data-config-instagram aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z"/></svg></a><a href="https://www.facebook.com/" data-config-facebook aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.76l.41-3.2H13.5V8.56c0-.93.26-1.56 1.6-1.56h1.7V4.14A22.6 22.6 0 0 0 14.32 4c-2.47 0-4.16 1.5-4.16 4.27v2.33H7.37v3.2h2.79V22h3.34Z"/></svg></a></div></div></div>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html" aria-label="LeoIT Digital home"><span class="brand-mark" aria-hidden="true">L<span class="brand-mark-accent">D</span></span><span>LeoIT Digital</span></a>
+      <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
+        <a href="/index.html">Home</a><a href="/about.html">About Us</a><a href="/services.html">Services</a><a href="/products.html">Products</a><a href="/downloads.html">Downloads</a><a href="/contact.html">Contact</a><a href="/portal.html">Customer Portal</a>
+      </nav>
+      <div class="nav-actions"><a class="button button-sm" href="/index.html">Public Site</a><button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button></div>
+    </div>
+  </header>
+  <main>
+    <section class="page-banner"><div class="container"><p class="eyebrow">Restricted Super-Admin Console</p><h1>Enterprise Admin Dashboard</h1><p>Real-time PostgreSQL management for products, services, downloads, customers, enquiries, reports, and analytics.</p></div></section>
+    <section class="section">
+      <div class="container">
+        <p class="auth-links" data-admin-login hidden><a href="/login.html?next=%2Fadmin.html">Sign in with an approved super-admin account</a>.</p>
+        <p class="auth-links" data-admin-forbidden hidden><a href="/portal.html">Return to customer portal</a> or <button class="button button-sm" type="button" data-logout>Sign out</button></p>
+        <p class="form-status" data-admin-status role="status">Checking super-admin access…</p>
+
+        <section data-admin-area hidden>
+          <div class="dashboard-mobile-bar">
+            <strong data-admin-email></strong>
+            <button class="button button-dark button-sm" type="button" data-sidebar-toggle aria-expanded="false">Admin Menu</button>
+          </div>
+          <div class="dashboard-shell">
+            <aside class="dashboard-sidebar" aria-label="Admin navigation">
+              <p class="sidebar-brand-title">LeoIT Admin</p>
+              <p class="sidebar-sub" data-admin-email></p>
+              <nav class="sidebar-nav">
+                <button class="sidebar-tab is-active" type="button" data-tab-target="overview">1. Dashboard Overview</button>
+                <button class="sidebar-tab" type="button" data-tab-target="products">2. Product Management</button>
+                <button class="sidebar-tab" type="button" data-tab-target="services">3. Service Management</button>
+                <button class="sidebar-tab" type="button" data-tab-target="downloads">4. Download Management</button>
+                <button class="sidebar-tab" type="button" data-tab-target="customers">5. Customer Management</button>
+                <button class="sidebar-tab" type="button" data-tab-target="enquiries">6. Enquiry Management</button>
+                <button class="sidebar-tab" type="button" data-tab-target="messages">7. Contact Messages</button>
+                <button class="sidebar-tab" type="button" data-tab-target="reports">8. Reports</button>
+                <button class="sidebar-tab" type="button" data-tab-target="analytics">9. Analytics</button>
+                <button class="sidebar-tab" type="button" data-tab-target="settings">10. Settings</button>
+              </nav>
+              <div class="sidebar-footer">
+                <a class="button button-glass button-sm" href="/portal.html">Customer View</a>
+                <button class="button button-danger button-sm" type="button" data-logout>Sign out</button>
+              </div>
+            </aside>
+
+            <div class="dashboard-main">
+              <!-- 1. Dashboard Overview -->
+              <div class="dashboard-panel" data-tab-panel="overview">
+                <div class="stat-grid">
+                  <article class="stat-card"><span class="stat-label">Total Products</span><strong class="stat-value" data-admin-stat="total-products">0</strong><span class="stat-note">In catalog_items</span></article>
+                  <article class="stat-card"><span class="stat-label">Active Products</span><strong class="stat-value" data-admin-stat="active-products">0</strong><span class="stat-note">Visible to customers</span></article>
+                  <article class="stat-card"><span class="stat-label">Total Services</span><strong class="stat-value" data-admin-stat="total-services">0</strong><span class="stat-note">Service offerings</span></article>
+                  <article class="stat-card"><span class="stat-label">Total Customers</span><strong class="stat-value" data-admin-stat="total-customers">0</strong><span class="stat-note">Customer profiles</span></article>
+                  <article class="stat-card"><span class="stat-label">Total Enquiries</span><strong class="stat-value" data-admin-stat="total-enquiries">0</strong><span class="stat-note">All submitted enquiries</span></article>
+                  <article class="stat-card"><span class="stat-label">Pending Enquiries</span><strong class="stat-value" data-admin-stat="pending-enquiries">0</strong><span class="stat-note">New or in progress</span></article>
+                  <article class="stat-card"><span class="stat-label">Completed Enquiries</span><strong class="stat-value" data-admin-stat="completed-enquiries">0</strong><span class="stat-note">Responded or closed</span></article>
+                  <article class="stat-card"><span class="stat-label">Download Hits</span><strong class="stat-value" data-admin-stat="total-download-hits">0</strong><span class="stat-note">Across uploaded documents</span></article>
+                </div>
+
+                <div class="report-grid" style="margin-top:22px">
+                  <div class="account-card">
+                    <h2 style="margin:0 0 12px">Recent Enquiries</h2>
+                    <div class="enquiry-list" data-admin-recent-enquiries></div>
+                  </div>
+                  <div class="account-card">
+                    <h2 style="margin:0 0 12px">Recent Contact Messages</h2>
+                    <div class="enquiry-list" data-admin-recent-messages></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Product Management (Full CRUD) -->
+              <div class="dashboard-panel" data-tab-panel="products" hidden>
+                <div class="account-card" style="margin-bottom:20px">
+                  <h2>Add New Product</h2>
+                  <form data-admin-create-product>
+                    <input type="hidden" name="kind" value="product">
+                    <div class="form-grid">
+                      <div class="field"><label for="new-prod-name">Product Name *</label><input id="new-prod-name" name="name" required maxlength="150"></div>
+                      <div class="field"><label for="new-prod-slug">Slug *</label><input id="new-prod-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="auto-generated-from-name"></div>
+                      <div class="field"><label for="new-prod-category">Category *</label><input id="new-prod-category" name="category" required maxlength="80" placeholder="e.g. Cloud &amp; DevOps"></div>
+                      <div class="field"><label for="new-prod-price">Price (optional)</label><input id="new-prod-price" name="price_amount" type="number" min="0" step="0.01" placeholder="Leave blank for quote"></div>
+                      <div class="field"><label for="new-prod-currency">Currency</label><select id="new-prod-currency" name="currency"><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select></div>
+                      <div class="field field-full"><label for="new-prod-desc">Description *</label><textarea id="new-prod-desc" name="description" required maxlength="500"></textarea></div>
+                    </div>
+                    <div class="form-actions"><button class="button" type="submit">Add product</button></div>
+                  </form>
+                </div>
+
+                <div class="account-card">
+                  <h2>Manage Products &amp; Pricing</h2>
+                  <div class="table-toolbar" style="margin-top:12px">
+                    <input type="search" placeholder="Search product name, category, slug…" data-admin-prod-search aria-label="Search products">
+                    <select data-admin-prod-status aria-label="Filter products by visibility"><option value="all">All visibility</option><option value="active">Active only</option><option value="hidden">Hidden only</option></select>
+                  </div>
+                  <div class="data-table-wrap">
+                    <table class="data-table">
+                      <thead><tr><th>Product</th><th>Price</th><th>Currency</th><th>Visibility</th><th>Actions</th></tr></thead>
+                      <tbody data-admin-products-tbody></tbody>
+                    </table>
+                  </div>
+                  <div class="pagination-bar" data-admin-products-pagination></div>
+                </div>
+              </div>
+
+              <!-- 3. Service Management (Full CRUD) -->
+              <div class="dashboard-panel" data-tab-panel="services" hidden>
+                <div class="account-card" style="margin-bottom:20px">
+                  <h2>Add New Service</h2>
+                  <form data-admin-create-service>
+                    <input type="hidden" name="kind" value="service">
+                    <div class="form-grid">
+                      <div class="field"><label for="new-svc-name">Service Name *</label><input id="new-svc-name" name="name" required maxlength="150"></div>
+                      <div class="field"><label for="new-svc-slug">Slug *</label><input id="new-svc-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="auto-generated-from-name"></div>
+                      <div class="field field-full"><label for="new-svc-category">Category *</label><input id="new-svc-category" name="category" required maxlength="80" value="Digital Services"></div>
+                      <div class="field field-full"><label for="new-svc-desc">Description *</label><textarea id="new-svc-desc" name="description" required maxlength="500"></textarea></div>
+                    </div>
+                    <div class="form-actions"><button class="button" type="submit">Add service</button></div>
+                  </form>
+                </div>
+
+                <div class="account-card">
+                  <h2>Manage Services</h2>
+                  <div class="table-toolbar" style="margin-top:12px">
+                    <input type="search" placeholder="Search service name or description…" data-admin-svc-search aria-label="Search services">
+                    <select data-admin-svc-status aria-label="Filter services by visibility"><option value="all">All visibility</option><option value="active">Active only</option><option value="hidden">Hidden only</option></select>
+                  </div>
+                  <div class="data-table-wrap">
+                    <table class="data-table">
+                      <thead><tr><th>Service</th><th>Category</th><th>Visibility</th><th>Actions</th></tr></thead>
+                      <tbody data-admin-services-tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. Download Management -->
+              <div class="dashboard-panel" data-tab-panel="downloads" hidden>
+                <div class="stat-grid" style="margin-bottom:20px">
+                  <article class="stat-card"><span class="stat-label">Total Documents</span><strong class="stat-value" data-dl-stat="total">0</strong><span class="stat-note">Stored in Supabase Storage</span></article>
+                  <article class="stat-card"><span class="stat-label">Active Documents</span><strong class="stat-value" data-dl-stat="active">0</strong><span class="stat-note">Publicly downloadable</span></article>
+                  <article class="stat-card"><span class="stat-label">Inactive Documents</span><strong class="stat-value" data-dl-stat="inactive">0</strong><span class="stat-note">Hidden from public page</span></article>
+                  <article class="stat-card"><span class="stat-label">Total Downloads</span><strong class="stat-value" data-dl-stat="hits">0</strong><span class="stat-note">Recorded download requests</span></article>
+                </div>
+
+                <div class="account-card" style="margin-bottom:20px">
+                  <h2>Upload Document</h2>
+                  <p class="account-note">Allowed file types: PDF, DOC, DOCX, XLSX, PPTX, ZIP, TXT, MD, CSV, PNG, JPG (max 4 MB). Stored in private bucket <code>leoit-downloads</code>.</p>
+                  <form data-admin-upload-download>
+                    <div class="form-grid">
+                      <div class="field"><label for="dl-name">Document Name *</label><input id="dl-name" name="name" required maxlength="160"></div>
+                      <div class="field">
+                        <label for="dl-category">Category *</label>
+                        <select id="dl-category" name="category" required>
+                          <option value="Company Profile">Company Profile</option>
+                          <option value="Product Brochures">Product Brochures</option>
+                          <option value="Service Brochures">Service Brochures</option>
+                          <option value="Software Downloads">Software Downloads</option>
+                          <option value="User Manuals">User Manuals</option>
+                          <option value="Technical Documentation">Technical Documentation</option>
+                          <option value="Product Guides">Product Guides</option>
+                        </select>
+                      </div>
+                      <div class="field"><label for="dl-file">File * (max 4 MB)</label><input id="dl-file" name="file" type="file" required accept=".pdf,.doc,.docx,.xlsx,.pptx,.zip,.txt,.md,.csv,.png,.jpg,.jpeg"></div>
+                      <div class="field">
+                        <label for="dl-status">Initial Status</label>
+                        <select id="dl-status" name="status"><option value="active">Active (visible to users)</option><option value="inactive">Inactive (hidden)</option></select>
+                      </div>
+                      <div class="field field-full"><label for="dl-description">Description *</label><textarea id="dl-description" name="description" required maxlength="1000"></textarea></div>
+                    </div>
+                    <div class="form-actions"><button class="button" type="submit">Upload document</button></div>
+                  </form>
+                </div>
+
+                <div class="account-card">
+                  <h2>Manage Documents</h2>
+                  <div class="table-toolbar" style="margin-top:12px">
+                    <input type="search" placeholder="Search document name or description…" data-admin-dl-search aria-label="Search documents">
+                    <select data-admin-dl-category aria-label="Filter by category">
+                      <option value="all">All categories</option>
+                      <option value="Company Profile">Company Profile</option>
+                      <option value="Product Brochures">Product Brochures</option>
+                      <option value="Service Brochures">Service Brochures</option>
+                      <option value="Software Downloads">Software Downloads</option>
+                      <option value="User Manuals">User Manuals</option>
+                      <option value="Technical Documentation">Technical Documentation</option>
+                      <option value="Product Guides">Product Guides</option>
+                    </select>
+                    <select data-admin-dl-status aria-label="Filter by status"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+                  </div>
+                  <div class="data-table-wrap">
+                    <table class="data-table">
+                      <thead><tr><th>Document</th><th>Category</th><th>Type &amp; Size</th><th>Downloads</th><th>Status</th><th>Actions</th></tr></thead>
+                      <tbody data-admin-downloads-tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. Customer Management (Full CRUD) -->
+              <div class="dashboard-panel" data-tab-panel="customers" hidden>
+                <div class="account-card">
+                  <h2>Customer Management</h2>
+                  <div class="table-toolbar" style="margin-top:12px">
+                    <input type="search" placeholder="Search name, email, company, city…" data-admin-customer-search aria-label="Search customers">
+                    <select data-admin-customer-role aria-label="Filter by role"><option value="all">All roles</option><option value="customer">Customer</option><option value="super_admin">Super Admin</option></select>
+                  </div>
+                  <div class="data-table-wrap">
+                    <table class="data-table">
+                      <thead><tr><th>Customer</th><th>Company</th><th>Location</th><th>Enquiries</th><th>Role</th><th>Actions</th></tr></thead>
+                      <tbody data-admin-customers-tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 6. Enquiry Management -->
+              <div class="dashboard-panel" data-tab-panel="enquiries" hidden>
+                <div class="account-card">
+                  <h2>Enquiry Management</h2>
+                  <div class="table-toolbar" style="margin-top:12px">
+                    <input type="search" placeholder="Search customer, product, or message…" data-admin-enquiry-search aria-label="Search enquiries">
+                    <select data-admin-enquiry-status aria-label="Filter enquiries by status">
+                      <option value="all">All statuses</option>
+                      <option value="new">New</option>
+                      <option value="in_progress">In progress</option>
+                      <option value="responded">Responded</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                  </div>
+                  <div class="data-table-wrap">
+                    <table class="data-table">
+                      <thead><tr><th>Customer</th><th>Product / Service</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+                      <tbody data-admin-enquiries-tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 7. Contact Messages -->
+              <div class="dashboard-panel" data-tab-panel="messages" hidden>
+                <div class="account-card">
+                  <h2>Contact Form Messages</h2>
+                  <div class="table-toolbar" style="margin-top:12px">
+                    <input type="search" placeholder="Search sender name, email, subject…" data-admin-message-search aria-label="Search contact messages">
+                  </div>
+                  <div class="enquiry-list" data-admin-messages><p class="empty-state">Loading contact messages…</p></div>
+                </div>
+              </div>
+
+              <!-- 8. Reports -->
+              <div class="dashboard-panel" data-tab-panel="reports" hidden>
+                <div class="account-card" style="margin-bottom:20px">
+                  <h2>Live PostgreSQL Reports &amp; CSV Export</h2>
+                  <p class="account-note">Every summary and CSV export below is generated directly from live Supabase PostgreSQL records.</p>
+                  <div class="form-actions">
+                    <button class="button button-sm" type="button" data-export-csv="catalog">Export Catalog CSV</button>
+                    <button class="button button-sm button-primary" type="button" data-export-csv="enquiries">Export Enquiries CSV</button>
+                    <button class="button button-sm button-outline" type="button" data-export-csv="customers">Export Customers CSV</button>
+                    <button class="button button-sm button-outline" type="button" data-export-csv="downloads">Export Downloads CSV</button>
+                  </div>
+                </div>
+                <div class="report-grid" data-admin-reports-grid></div>
+              </div>
+
+              <!-- 9. Analytics -->
+              <div class="dashboard-panel" data-tab-panel="analytics" hidden>
+                <div class="report-grid" data-admin-analytics-grid></div>
+              </div>
+
+              <!-- 10. Settings -->
+              <div class="dashboard-panel" data-tab-panel="settings" hidden>
+                <div class="account-card" style="margin-bottom:20px">
+                  <h2>Admin Profile Settings</h2>
+                  <p class="account-note">Signed in as <strong data-admin-email></strong>.</p>
+                  <form data-profile-settings-form>
+                    <div class="form-grid">
+                      <div class="field"><label for="admin-full-name">Full name *</label><input id="admin-full-name" name="full_name" required maxlength="100"></div>
+                      <div class="field"><label for="admin-phone">Phone *</label><input id="admin-phone" name="phone" type="tel" required maxlength="30"></div>
+                      <div class="field field-full"><label for="admin-company">Company *</label><input id="admin-company" name="company" required maxlength="150"></div>
+                    </div>
+                    <div class="form-actions"><button class="button" type="submit">Save profile</button></div>
+                    <p class="form-status" aria-live="polite"></p>
+                  </form>
+                </div>
+                <div class="account-card">
+                  <h2>Public Business Configuration</h2>
+                  <p class="account-note">Active public settings served from <code>/api/config</code> (configured via <code>.env.local</code> / Vercel environment variables).</p>
+                  <div class="profile-summary-grid" data-admin-config-summary></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="admin-edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-item-title" hidden>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close edit form">×</button>
+      <h2 id="edit-item-title">Edit catalog item</h2>
+      <form data-admin-edit-form>
+        <input type="hidden" name="slug">
+        <div class="form-grid">
+          <div class="field"><label for="edit-item-name">Name *</label><input id="edit-item-name" name="name" required maxlength="150"></div>
+          <div class="field"><label for="edit-item-category">Category *</label><input id="edit-item-category" name="category" required maxlength="80"></div>
+          <div class="field field-full"><label for="edit-item-description">Description *</label><textarea id="edit-item-description" name="description" required maxlength="500"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="button" type="submit">Save details</button><button class="button button-outline" type="button" data-close-modal>Cancel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="admin-edit-download-modal" role="dialog" aria-modal="true" aria-labelledby="edit-dl-title" hidden>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close download edit form">×</button>
+      <h2 id="edit-dl-title">Update document details</h2>
+      <form data-admin-edit-download-form>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field"><label for="edit-dl-name">Document Name *</label><input id="edit-dl-name" name="name" required maxlength="160"></div>
+          <div class="field">
+            <label for="edit-dl-category">Category *</label>
+            <select id="edit-dl-category" name="category" required>
+              <option value="Company Profile">Company Profile</option>
+              <option value="Product Brochures">Product Brochures</option>
+              <option value="Service Brochures">Service Brochures</option>
+              <option value="Software Downloads">Software Downloads</option>
+              <option value="User Manuals">User Manuals</option>
+              <option value="Technical Documentation">Technical Documentation</option>
+              <option value="Product Guides">Product Guides</option>
+            </select>
+          </div>
+          <div class="field field-full"><label for="edit-dl-status">Status</label><select id="edit-dl-status" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+          <div class="field field-full"><label for="edit-dl-description">Description *</label><textarea id="edit-dl-description" name="description" required maxlength="1000"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="button" type="submit">Save document</button><button class="button button-outline" type="button" data-close-modal>Cancel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="admin-edit-customer-modal" role="dialog" aria-modal="true" aria-labelledby="edit-cust-title" hidden>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close customer edit form">×</button>
+      <h2 id="edit-cust-title">Update customer account</h2>
+      <form data-admin-edit-customer-form>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field"><label for="edit-cust-name">Full Name *</label><input id="edit-cust-name" name="full_name" required maxlength="100"></div>
+          <div class="field"><label for="edit-cust-phone">Phone *</label><input id="edit-cust-phone" name="phone" type="tel" required maxlength="30"></div>
+          <div class="field"><label for="edit-cust-company">Company *</label><input id="edit-cust-company" name="company" required maxlength="150"></div>
+          <div class="field"><label for="edit-cust-role">Role *</label><select id="edit-cust-role" name="role"><option value="customer">Customer</option><option value="super_admin">Super Admin</option></select></div>
+          <div class="field"><label for="edit-cust-city">City *</label><input id="edit-cust-city" name="city" required maxlength="100"></div>
+          <div class="field"><label for="edit-cust-country">Country *</label><input id="edit-cust-country" name="country" required maxlength="100"></div>
+        </div>
+        <div class="form-actions"><button class="button" type="submit">Save customer</button><button class="button button-outline" type="button" data-close-modal>Cancel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="admin-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-panel" style="max-width:460px">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close confirmation">×</button>
+      <h2 id="confirm-title" data-confirm-title>Confirm action</h2>
+      <p data-confirm-message></p>
+      <div class="form-actions"><button class="button button-danger" type="button" data-confirm-accept>Confirm</button><button class="button button-outline" type="button" data-close-modal>Cancel</button></div>
+    </div>
+  </div>
+
+  <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© <span data-current-year></span> LeoIT Digital. All rights reserved.</span><div class="footer-legal"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms &amp; Conditions</a></div></div></div></footer>
+</body>
+</html>
