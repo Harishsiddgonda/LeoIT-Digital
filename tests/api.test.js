@@ -184,7 +184,7 @@ test("registration rejects invalid input and duplicate email", async () => {
   });
 });
 
-test("login, session, and logout handle credentials and cookies", async () => {
+test("login, session, and logout handle credentials, roles, and cookies", async () => {
   let cookieSet = false;
   let cookieCleared = false;
 
@@ -193,23 +193,58 @@ test("login, session, and logout handle credentials and cookies", async () => {
       auth: {
         signInWithPassword: async ({ email, password }) => {
           if (email === "user@example.com" && password === "correct-password-123") {
-            return { data: { session: { access_token: "a", refresh_token: "r", expires_in: 3600 } }, error: null };
+            return {
+              data: {
+                user: { id: "u-cust", email: "user@example.com" },
+                session: { access_token: "a", refresh_token: "r", expires_in: 3600 },
+              },
+              error: null,
+            };
+          }
+          if (email === "admin@example.com" && password === "admin-password-123") {
+            return {
+              data: {
+                user: { id: "u-admin", email: "admin@example.com" },
+                session: { access_token: "a2", refresh_token: "r2", expires_in: 3600 },
+              },
+              error: null,
+            };
           }
           return { data: { session: null }, error: { message: "Invalid login credentials" } };
         },
       },
     }),
+    createAdminClient: () => ({
+      from() { return this; },
+      select() { return this; },
+      eq(col, val) { this.targetId = val; return this; },
+      maybeSingle: async function () {
+        if (this.targetId === "u-admin") {
+          return { data: { id: "u-admin", full_name: "Site Admin", role: "super_admin" }, error: null };
+        }
+        return { data: { id: "u-cust", full_name: "Regular Customer", role: "customer" }, error: null };
+      },
+    }),
     setSessionCookies() { cookieSet = true; },
+    clearSessionCookies() { cookieCleared = true; },
   }, "api/auth/login.js", async (handler) => {
     const invalidRes = createResponse();
     await handler({ method: "POST", body: { email: "user@example.com", password: "wrong" } }, invalidRes);
     assert.equal(invalidRes.statusCode, 401);
     assert.equal(cookieSet, false);
 
-    const validRes = createResponse();
-    await handler({ method: "POST", body: { email: "User@Example.com", password: "correct-password-123" } }, validRes);
-    assert.equal(validRes.statusCode, 200);
+    const custRes = createResponse();
+    await handler({ method: "POST", body: { email: "User@Example.com", password: "correct-password-123" } }, custRes);
+    assert.equal(custRes.statusCode, 200);
     assert.equal(cookieSet, true);
+    assert.equal(custRes.body.role, "customer");
+    assert.equal(custRes.body.profile.role, "customer");
+
+    const adminRes = createResponse();
+    await handler({ method: "POST", body: { email: "admin@example.com", password: "admin-password-123" } }, adminRes);
+    assert.equal(adminRes.statusCode, 200);
+    assert.equal(adminRes.body.role, "super_admin");
+    assert.equal(adminRes.body.profile.role, "super_admin");
   });
 
   await withSupabaseMocks({
@@ -222,7 +257,11 @@ test("login, session, and logout handle credentials and cookies", async () => {
   });
 
   await withSupabaseMocks({
-    getAuthContext: async (req) => (req.headers.cookie ? { user: { id: "u1", email: "u@example.com" }, profile: { role: "customer" } } : null),
+    getAuthContext: async (req) => {
+      if (!req.headers.cookie) return null;
+      const role = req.headers.cookie.includes("admin") ? "super_admin" : "customer";
+      return { user: { id: "u1", email: "u@example.com" }, profile: { role } };
+    },
   }, "api/auth/session.js", async (handler) => {
     const unauthRes = createResponse();
     await handler({ method: "GET", headers: {} }, unauthRes);
@@ -233,11 +272,17 @@ test("login, session, and logout handle credentials and cookies", async () => {
     assert.equal(optUnauthRes.statusCode, 200);
     assert.equal(optUnauthRes.body.authenticated, false);
 
-    const authRes = createResponse();
-    await handler({ method: "GET", headers: { cookie: "leo_access=abc" } }, authRes);
-    assert.equal(authRes.statusCode, 200);
-    assert.equal(authRes.body.authenticated, true);
-    assert.equal(authRes.body.profile.role, "customer");
+    const custSessionRes = createResponse();
+    await handler({ method: "GET", headers: { cookie: "leo_access=abc" } }, custSessionRes);
+    assert.equal(custSessionRes.statusCode, 200);
+    assert.equal(custSessionRes.body.authenticated, true);
+    assert.equal(custSessionRes.body.profile.role, "customer");
+
+    const adminSessionRes = createResponse();
+    await handler({ method: "GET", headers: { cookie: "leo_access=admin" } }, adminSessionRes);
+    assert.equal(adminSessionRes.statusCode, 200);
+    assert.equal(adminSessionRes.body.authenticated, true);
+    assert.equal(adminSessionRes.body.profile.role, "super_admin");
   });
 });
 
@@ -774,5 +819,63 @@ test("enquiries DELETE allows customer to withdraw own new enquiry and admin to 
     const adminOk = createResponse();
     await handler({ method: "DELETE", headers: { role: "super_admin" }, query: { id: validId } }, adminOk);
     assert.equal(adminOk.statusCode, 200);
+  });
+});
+
+test("admin login page and admin authorization guards behave securely", () => {
+  const rootDir = path.resolve(__dirname, "..");
+  const adminLoginHtml = fs.readFileSync(path.join(rootDir, "public", "admin-login.html"), "utf8");
+  const adminHtml = fs.readFileSync(path.join(rootDir, "public", "admin.html"), "utf8");
+  const accountJs = fs.readFileSync(path.join(rootDir, "public", "account.js"), "utf8");
+
+  assert.match(adminLoginHtml, /Secure Admin Login/);
+  assert.match(adminLoginHtml, /data-admin-login-form/);
+  assert.match(adminLoginHtml, /You do not have administrator permissions\./);
+  assert.match(adminHtml, /\/admin-login\.html/);
+  assert.match(adminHtml, /You do not have administrator permissions\./);
+  assert.match(accountJs, /initializeAdminLogin\(\)/);
+  assert.match(accountJs, /window\.location\.replace\("\/admin-login\.html"\)/);
+});
+
+test("role update in customers API logs audit event", async () => {
+  const adminId = "550e8400-e29b-41d4-a716-446655440001";
+  const targetId = "550e8400-e29b-41d4-a716-446655440002";
+  const auditEntries = [];
+
+  await withSupabaseMocks({
+    getAuthContext: async () => ({
+      user: { id: adminId },
+      profile: { role: "super_admin" },
+      admin: {
+        from(table) {
+          this.table = table;
+          return this;
+        },
+        select() { return this; },
+        eq() { return this; },
+        update(upd) { this.updatedRole = upd.role; return this; },
+        async insert(row) {
+          auditEntries.push({ table: this.table, row });
+          return { error: null };
+        },
+        maybeSingle: async function () {
+          if (this.updatedRole) {
+            return { data: { id: targetId, role: this.updatedRole, full_name: "Ada" }, error: null };
+          }
+          return { data: { id: targetId, role: "customer", full_name: "Ada" }, error: null };
+        },
+      },
+    }),
+  }, "api/customers.js", async (handler) => {
+    const res = createResponse();
+    await handler({
+      method: "PATCH",
+      headers: {},
+      body: { id: targetId, role: "super_admin" },
+    }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(auditEntries.length, 1);
+    assert.equal(auditEntries[0].row.action, "role_updated");
+    assert.equal(auditEntries[0].row.previous_role, "customer");
   });
 });

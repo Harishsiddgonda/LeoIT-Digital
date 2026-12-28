@@ -38,6 +38,12 @@ Static pages and Node.js Vercel serverless API functions for the **LeoIT Digital
 
 ## Super-admin access
 
-Customer registration (`/register.html`) always creates a `customer` role; the registration endpoint ignores client-supplied role fields. After creating and confirming the intended admin account, run the promotion statement at the end of [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor, replacing `admin@example.com` with that account's email.
+Customer registration (`/register.html`) always creates a `customer` role; the registration endpoint ignores client-supplied role fields. After creating and confirming the intended admin account, promote it using the trusted server-side script (requires `SUPABASE_SECRET_KEY` in `.env.local` or host environment):
 
-The super-admin can sign in at `/login.html` and open `/admin.html` to manage catalog products, public pricing, active visibility, customer enquiry statuses, and contact messages. Customers register at `/register.html`, sign in at `/login.html`, and view their profile and enquiries at `/portal.html`.
+```bash
+node scripts/provision-admin.js <existing-user-email>
+```
+
+Or run the migration [`supabase/migrations/20261228_super_admin_provisioning.sql`](./supabase/migrations/20261228_super_admin_provisioning.sql) in the Supabase SQL Editor. Role provisioning and changes are recorded in `public.admin_audit_logs`.
+
+Authorized super-admins sign in at `/admin-login.html` (or `/login.html`) to open `/admin.html` and manage catalog products, services, downloads, public pricing, customer accounts, enquiry statuses, and contact messages. Customers register at `/register.html`, sign in at `/login.html`, and view their profile and enquiries at `/portal.html`.

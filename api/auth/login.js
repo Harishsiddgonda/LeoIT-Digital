@@ -1,5 +1,5 @@
 const { readJsonBody, sendJson } = require("../_lib/http");
-const { createAuthClient, setSessionCookies } = require("../_lib/supabase");
+const { clearSessionCookies, createAdminClient, createAuthClient, setSessionCookies } = require("../_lib/supabase");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
@@ -21,12 +21,34 @@ module.exports = async function handler(req, res) {
       password,
     });
 
-    if (error || !data.session) {
+    if (error || !data.session || !data.user) {
       return sendJson(res, 401, { error: "Email or password is incorrect." });
     }
 
+    const admin = createAdminClient();
+    const { data: profile, error: profileError } = await admin
+      .from("profiles")
+      .select("id, full_name, role")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error("Profile lookup during sign-in failed:", profileError.code || "unknown");
+      clearSessionCookies(res, req);
+      return sendJson(res, 503, { error: "Sign-in is temporarily unavailable. Please try again later." });
+    }
+    if (!profile) {
+      clearSessionCookies(res, req);
+      return sendJson(res, 403, { error: "Your account profile could not be verified." });
+    }
+
     setSessionCookies(res, data.session, req);
-    return sendJson(res, 200, { message: "Signed in." });
+    return sendJson(res, 200, {
+      message: "Signed in.",
+      user: { id: data.user.id, email: data.user.email },
+      profile: { id: profile.id, full_name: profile.full_name, role: profile.role },
+      role: profile.role,
+    });
   } catch (error) {
     console.error("Customer sign-in failed:", error instanceof Error ? error.message : "Unknown error");
     return sendJson(res, 503, { error: "Sign-in is temporarily unavailable. Please try again later." });

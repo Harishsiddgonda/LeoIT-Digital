@@ -299,7 +299,41 @@ $$;
 REVOKE ALL ON FUNCTION public.increment_download_count(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.increment_download_count(uuid) TO service_role;
 
--- Promote only a known, verified customer account in the Supabase SQL editor:
+REVOKE ALL ON FUNCTION public.create_customer_profile() FROM PUBLIC, anon, authenticated;
+
+CREATE INDEX IF NOT EXISTS enquiries_catalog_slug_idx
+  ON public.enquiries (catalog_slug);
+
+CREATE INDEX IF NOT EXISTS profiles_primary_interest_slug_idx
+  ON public.profiles (primary_interest_slug);
+
+CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  target_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  target_email text,
+  action text NOT NULL CHECK (action IN ('super_admin_provisioned', 'role_updated')),
+  previous_role text CHECK (previous_role IS NULL OR previous_role IN ('customer', 'super_admin')),
+  new_role text NOT NULL CHECK (new_role IN ('customer', 'super_admin')),
+  source text NOT NULL DEFAULT 'migration',
+  details jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS admin_audit_logs_target_created_idx
+  ON public.admin_audit_logs (target_user_id, created_at DESC);
+
+ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS admin_audit_logs_super_admin_read ON public.admin_audit_logs;
+CREATE POLICY admin_audit_logs_super_admin_read ON public.admin_audit_logs
+  FOR SELECT TO authenticated
+  USING (public.is_super_admin());
+
+GRANT SELECT ON public.admin_audit_logs TO authenticated;
+GRANT ALL ON public.admin_audit_logs TO service_role;
+
+-- Promote only a known, verified customer account via scripts/provision-admin.js or SQL editor:
 -- UPDATE public.profiles AS p
 -- SET role = 'super_admin'
 -- FROM auth.users AS u

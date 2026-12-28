@@ -30,8 +30,15 @@
     <section class="page-banner"><div class="container"><p class="eyebrow">Restricted Super-Admin Console</p><h1>Enterprise Admin Dashboard</h1><p>Real-time PostgreSQL management for products, services, downloads, customers, enquiries, reports, and analytics.</p></div></section>
     <section class="section">
       <div class="container">
-        <p class="auth-links" data-admin-login hidden><a href="/login.html?next=%2Fadmin.html">Sign in with an approved super-admin account</a>.</p>
-        <p class="auth-links" data-admin-forbidden hidden><a href="/portal.html">Return to customer portal</a> or <button class="button button-sm" type="button" data-logout>Sign out</button></p>
+        <p class="auth-links" data-admin-login hidden><a href="/admin-login.html">Sign in with an approved super-admin account</a>.</p>
+        <div class="account-card" data-admin-forbidden hidden>
+          <h2>Access Denied</h2>
+          <p class="form-status" data-state="error" style="margin:6px 0 14px">You do not have administrator permissions.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a class="button button-sm" href="/portal.html">Go to Customer Portal</a>
+            <button class="button button-outline button-sm" type="button" data-logout>Sign out</button>
+          </div>
+        </div>
         <p class="form-status" data-admin-status role="status">Checking super-admin access…</p>
 
         <section data-admin-area hidden>

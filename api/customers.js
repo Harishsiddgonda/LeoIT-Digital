@@ -135,6 +135,16 @@ module.exports = async function handler(req, res) {
     }
 
     try {
+      let previousRole = null;
+      if (Object.prototype.hasOwnProperty.call(updates, "role")) {
+        const existingRes = await context.admin
+          .from("profiles")
+          .select("role")
+          .eq("id", body.id)
+          .maybeSingle();
+        previousRole = existingRes?.data?.role || null;
+      }
+
       const { data, error } = await context.admin
         .from("profiles")
         .update(updates)
@@ -147,6 +157,24 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 503, { error: "Customer record could not be updated." });
       }
       if (!data) return sendJson(res, 404, { error: "Customer not found." });
+
+      if (Object.prototype.hasOwnProperty.call(updates, "role") && previousRole !== data.role) {
+        try {
+          const auditTable = context.admin.from("admin_audit_logs");
+          if (auditTable && typeof auditTable.insert === "function") {
+            await auditTable.insert({
+              actor_user_id: context.user.id,
+              target_user_id: data.id,
+              action: "role_updated",
+              previous_role: previousRole,
+              new_role: data.role,
+              source: "admin_dashboard",
+            });
+          }
+        } catch {
+          // Non-fatal if audit log table is not yet present
+        }
+      }
 
       return sendJson(res, 200, { customer: data, message: "Customer record updated." });
     } catch (error) {

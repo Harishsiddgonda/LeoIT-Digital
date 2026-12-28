@@ -511,9 +511,9 @@ function initializeRegistration() {
   });
 }
 
-function safeNextPath() {
+function safeNextPath(defaultPath = "/portal.html") {
   const next = new URLSearchParams(window.location.search).get("next");
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/portal.html";
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : defaultPath;
 }
 
 function initializeLogin() {
@@ -550,8 +550,74 @@ function initializeLogin() {
         method: "POST",
         body: JSON.stringify(values),
       });
+      const session = await apiRequest("/api/auth/session");
+      const role = session.profile?.role;
+      const requestedNext = new URLSearchParams(window.location.search).get("next") || "";
+
+      if (role !== "super_admin" && requestedNext.startsWith("/admin")) {
+        const msg = "You do not have administrator permissions.";
+        showStatus(status, msg, "error");
+        notifyToast(msg, "error");
+        return;
+      }
+
       notifyToast("Signed in successfully.", "success");
-      window.location.assign(safeNextPath());
+      const target = role === "super_admin" ? safeNextPath("/admin.html") : safeNextPath("/portal.html");
+      window.location.assign(target);
+    } catch (error) {
+      showStatus(status, error.message, "error");
+      notifyToast(error.message, "error");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
+function initializeAdminLogin() {
+  const form = document.querySelector("[data-admin-login-form]");
+  if (!form) return;
+
+  const deniedBanner = document.querySelector("[data-admin-login-denied]");
+  const deniedEmail = document.querySelector("[data-admin-denied-email]");
+
+  apiRequest("/api/auth/session?optional=1")
+    .then((session) => {
+      if (!session.authenticated || !session.profile) return;
+      if (session.profile.role === "super_admin") {
+        window.location.replace("/admin.html");
+        return;
+      }
+      if (deniedEmail && session.user?.email) deniedEmail.textContent = session.user.email;
+      if (deniedBanner) deniedBanner.hidden = false;
+    })
+    .catch(() => {});
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = form.querySelector(".form-status");
+    const submit = form.querySelector('[type="submit"]');
+    const values = Object.fromEntries(new FormData(form).entries());
+
+    if (deniedBanner) deniedBanner.hidden = true;
+    submit.disabled = true;
+    showStatus(status, "Verifying super-admin credentials…", "loading");
+    try {
+      await apiRequest("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      const session = await apiRequest("/api/auth/session");
+      if (session.profile?.role !== "super_admin") {
+        const msg = "You do not have administrator permissions.";
+        showStatus(status, msg, "error");
+        notifyToast(msg, "error");
+        if (deniedEmail && session.user?.email) deniedEmail.textContent = session.user.email;
+        if (deniedBanner) deniedBanner.hidden = false;
+        return;
+      }
+
+      notifyToast("Super-admin verified. Opening Admin Console…", "success");
+      window.location.assign("/admin.html");
     } catch (error) {
       showStatus(status, error.message, "error");
       notifyToast(error.message, "error");
@@ -978,7 +1044,10 @@ function initializeLogout() {
       button.disabled = true;
       try {
         await apiRequest("/api/auth/logout", { method: "POST" });
-        window.location.assign("/login.html");
+        const target = window.location.pathname === "/admin.html" || window.location.pathname === "/admin-login.html"
+          ? "/admin-login.html"
+          : "/login.html";
+        window.location.assign(target);
       } catch (error) {
         const status = document.querySelector("[data-portal-status], [data-admin-status]");
         showStatus(status, error.message, "error");
@@ -1163,13 +1232,15 @@ async function initializeAdmin() {
   try {
     const session = await apiRequest("/api/auth/session?optional=1");
     if (!session.authenticated || !session.profile) {
-      showStatus(status, "Sign in with an approved super-admin account to manage products and enquiries.", "error");
+      showStatus(status, "Authentication required. Redirecting to admin login…", "error");
       const login = document.querySelector("[data-admin-login]");
       if (login) login.hidden = false;
+      window.location.replace("/admin-login.html");
       return;
     }
     if (session.profile.role !== "super_admin") {
-      showStatus(status, "This account does not have super-admin access.", "error");
+      area.hidden = true;
+      showStatus(status, "You do not have administrator permissions.", "error");
       const forbidden = document.querySelector("[data-admin-forbidden]");
       if (forbidden) forbidden.hidden = false;
       return;
@@ -2447,6 +2518,7 @@ initializePublicDownloads();
 initializeCatalogSelects();
 initializeRegistration();
 initializeLogin();
+initializeAdminLogin();
 loadCustomerPortal();
 initializeEnquiryForm();
 initializeProfileSettingsForm();
