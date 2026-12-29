@@ -120,14 +120,27 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  const url = new URL(req.url || "/", `http://${req.headers.host || `localhost:${port}`}`);
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  const protoHeader = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  if (protoHeader === "https") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+
+  let url;
   let pathname;
   try {
+    url = new URL(req.url || "/", `http://${req.headers.host || `localhost:${port}`}`);
     pathname = decodeURIComponent(url.pathname);
   } catch {
     res.statusCode = 400;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end("Bad Request");
+    return;
+  }
+
+  if (pathname === "/favicon.ico") {
+    res.statusCode = 204;
+    res.end();
     return;
   }
 
@@ -179,7 +192,7 @@ const server = http.createServer(async (req, res) => {
   const ext = path.extname(filePath).toLowerCase();
   res.statusCode = 200;
   res.setHeader("Content-Type", MIME_TYPES[ext] || "application/octet-stream");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", ext === ".html" ? "no-cache" : "public, max-age=3600");
   fs.createReadStream(filePath).pipe(res);
 });
 

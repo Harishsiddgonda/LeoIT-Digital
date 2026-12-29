@@ -901,3 +901,20 @@ test("design system tokens, session UX fix, sorting, and workspace headers are p
   assert.match(accountJs, /function renderOverviewCharts/);
   assert.match(accountJs, /guestView\.hidden = true/);
 });
+
+test("QA regression fixes: safe JSON parsing, admin avatar refresh, security headers, and favicon", () => {
+  const rootDir = path.resolve(__dirname, "..");
+  const scriptJs = fs.readFileSync(path.join(rootDir, "public", "script.js"), "utf8");
+  const accountJs = fs.readFileSync(path.join(rootDir, "public", "account.js"), "utf8");
+  const serverJs = fs.readFileSync(path.join(rootDir, "scripts", "dev-server.js"), "utf8");
+  const vercelJson = fs.readFileSync(path.join(rootDir, "vercel.json"), "utf8");
+
+  assert.match(scriptJs, /unreadable response\. Please try again\./);
+  assert.match(accountJs, /unreadable response\. Please try again\./);
+  assert.match(accountJs, /adminAvatar\.textContent = result\.profile\.full_name/);
+  assert.match(serverJs, /Permissions-Policy/);
+  assert.match(serverJs, /Strict-Transport-Security/);
+  assert.match(serverJs, /pathname === "\/favicon\.ico"/);
+  assert.match(serverJs, /url = new URL/);
+  assert.match(vercelJson, /Permissions-Policy/);
+});

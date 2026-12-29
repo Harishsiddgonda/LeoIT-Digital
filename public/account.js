@@ -1110,7 +1110,13 @@ function initializeProfileSettingsForm() {
         });
         showStatus(status, result.message || "Profile settings saved.", "success");
         notifyToast(result.message || "Profile settings saved.", "success");
-        await loadCustomerPortal();
+        if (result.profile?.full_name) {
+          const adminAvatar = document.querySelector("[data-admin-avatar]");
+          if (adminAvatar) adminAvatar.textContent = result.profile.full_name.trim().slice(0, 2).toUpperCase();
+        }
+        if (document.querySelector("[data-customer-area]")) {
+          await loadCustomerPortal();
+        }
       } catch (error) {
         applyAccountFieldErrors(form, error.fields);
         showStatus(status, error.message, "error");
@@ -2612,7 +2618,12 @@ async function initializeAdmin() {
             credentials: "same-origin",
             body: new FormData(dlUploadForm),
           });
-          const res = await response.json();
+          let res;
+          try {
+            res = await response.json();
+          } catch {
+            res = { error: "The server returned an unreadable response. Please try again." };
+          }
           if (!response.ok) throw new Error(res.error || "Upload failed.");
           downloadItems.unshift(res.download);
           updateDownloadStats();

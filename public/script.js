@@ -249,7 +249,12 @@ document.querySelectorAll("form[data-contact-form]").forEach((form) => {
         headers: { "Content-Type": "application/json" },
         body: signature,
       });
-      const result = await response.json();
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        result = { error: "The server returned an unreadable response. Please try again." };
+      }
 
       if (!response.ok) {
         applyFormFieldErrors(form, result.fields);
