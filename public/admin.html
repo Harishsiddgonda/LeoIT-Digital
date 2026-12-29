@@ -27,16 +27,43 @@
     </div>
   </header>
   <main>
-    <section class="page-banner"><div class="container"><p class="eyebrow">Restricted Super-Admin Console</p><h1>Enterprise Admin Dashboard</h1><p>Real-time PostgreSQL management for products, services, downloads, customers, enquiries, reports, and analytics.</p></div></section>
-    <section class="section">
+    <section class="workspace-banner">
+      <div class="container workspace-banner-inner">
+        <div>
+          <nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+            <a href="/index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>Enterprise Admin Console</span>
+          </nav>
+          <h1>Enterprise Admin Dashboard</h1>
+          <p>Real-time PostgreSQL management for catalog, downloads, customers, enquiries, reports, and analytics.</p>
+        </div>
+        <div class="workspace-pill">
+          <span class="workspace-pill-dot" aria-hidden="true"></span>
+          <span>Supabase RLS Protected</span>
+        </div>
+      </div>
+    </section>
+    <section class="section dashboard-section">
       <div class="container">
+        <div data-admin-loading>
+          <div class="stat-grid" style="margin-bottom:20px">
+            <div class="skeleton-card" style="height:110px" aria-hidden="true"></div>
+            <div class="skeleton-card" style="height:110px" aria-hidden="true"></div>
+            <div class="skeleton-card" style="height:110px" aria-hidden="true"></div>
+            <div class="skeleton-card" style="height:110px" aria-hidden="true"></div>
+          </div>
+        </div>
         <p class="auth-links" data-admin-login hidden><a href="/admin-login.html">Sign in with an approved super-admin account</a>.</p>
-        <div class="account-card" data-admin-forbidden hidden>
-          <h2>Access Denied</h2>
-          <p class="form-status" data-state="error" style="margin:6px 0 14px">You do not have administrator permissions.</p>
-          <div style="display:flex;gap:12px;flex-wrap:wrap">
-            <a class="button button-sm" href="/portal.html">Go to Customer Portal</a>
-            <button class="button button-outline button-sm" type="button" data-logout>Sign out</button>
+        <div class="access-denied-card" data-admin-forbidden hidden>
+          <div class="access-denied-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </div>
+          <h2>Administrator Access Denied</h2>
+          <p>You do not have administrator permissions. Your current session only permits Customer Portal access. If you require Super Admin privileges, contact an existing LeoIT Digital administrator at <a href="mailto:contact@example.com" data-config-email>contact@example.com</a>.</p>
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+            <a class="button button-sm" href="/portal.html">Return to Customer Portal</a>
+            <button class="button button-outline button-sm" type="button" data-logout>Sign out &amp; Switch Account</button>
           </div>
         </div>
         <p class="form-status" data-admin-status role="status">Checking super-admin access…</p>
@@ -69,28 +96,51 @@
             </aside>
 
             <div class="dashboard-main">
+              <div class="dashboard-topbar">
+                <div>
+                  <span class="dashboard-crumb" data-dashboard-breadcrumb>Admin Console / Overview</span>
+                  <h2 class="dashboard-topbar-title" data-dashboard-title>Dashboard Overview</h2>
+                </div>
+                <div class="dashboard-topbar-meta">
+                  <button class="notif-pill" type="button" data-admin-notif-btn aria-label="View pending enquiries">
+                    <span>Pending Queue</span>
+                    <span class="notif-count" data-admin-notif-count>0</span>
+                  </button>
+                  <div class="profile-chip">
+                    <span class="profile-avatar" data-admin-avatar aria-hidden="true">SA</span>
+                    <span data-admin-email>Admin</span>
+                  </div>
+                </div>
+              </div>
+
               <!-- 1. Dashboard Overview -->
               <div class="dashboard-panel" data-tab-panel="overview">
                 <div class="stat-grid">
                   <article class="stat-card"><span class="stat-label">Total Products</span><strong class="stat-value" data-admin-stat="total-products">0</strong><span class="stat-note">In catalog_items</span></article>
                   <article class="stat-card"><span class="stat-label">Active Products</span><strong class="stat-value" data-admin-stat="active-products">0</strong><span class="stat-note">Visible to customers</span></article>
-                  <article class="stat-card"><span class="stat-label">Total Services</span><strong class="stat-value" data-admin-stat="total-services">0</strong><span class="stat-note">Service offerings</span></article>
-                  <article class="stat-card"><span class="stat-label">Total Customers</span><strong class="stat-value" data-admin-stat="total-customers">0</strong><span class="stat-note">Customer profiles</span></article>
+                  <article class="stat-card"><span class="stat-label">Total Customers</span><strong class="stat-value" data-admin-stat="total-customers">0</strong><span class="stat-note">Registered customer profiles</span></article>
                   <article class="stat-card"><span class="stat-label">Total Enquiries</span><strong class="stat-value" data-admin-stat="total-enquiries">0</strong><span class="stat-note">All submitted enquiries</span></article>
                   <article class="stat-card"><span class="stat-label">Pending Enquiries</span><strong class="stat-value" data-admin-stat="pending-enquiries">0</strong><span class="stat-note">New or in progress</span></article>
                   <article class="stat-card"><span class="stat-label">Completed Enquiries</span><strong class="stat-value" data-admin-stat="completed-enquiries">0</strong><span class="stat-note">Responded or closed</span></article>
+                  <article class="stat-card"><span class="stat-label">Total Services</span><strong class="stat-value" data-admin-stat="total-services">0</strong><span class="stat-note">Service offerings</span></article>
                   <article class="stat-card"><span class="stat-label">Download Hits</span><strong class="stat-value" data-admin-stat="total-download-hits">0</strong><span class="stat-note">Across uploaded documents</span></article>
                 </div>
 
+                <div class="dashboard-charts-grid" data-admin-overview-charts></div>
+
                 <div class="report-grid" style="margin-top:22px">
                   <div class="account-card">
-                    <h2 style="margin:0 0 12px">Recent Enquiries</h2>
+                    <h2 style="margin:0 0 12px">Recent Customer Enquiries</h2>
                     <div class="enquiry-list" data-admin-recent-enquiries></div>
                   </div>
                   <div class="account-card">
-                    <h2 style="margin:0 0 12px">Recent Contact Messages</h2>
-                    <div class="enquiry-list" data-admin-recent-messages></div>
+                    <h2 style="margin:0 0 12px">Recent Catalog &amp; Download Activity</h2>
+                    <div class="activity-feed" data-admin-recent-activities></div>
                   </div>
+                </div>
+                <div class="account-card" style="margin-top:20px">
+                  <h2 style="margin:0 0 12px">Recent Contact Messages</h2>
+                  <div class="enquiry-list" data-admin-recent-messages></div>
                 </div>
               </div>
 

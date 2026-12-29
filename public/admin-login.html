@@ -46,31 +46,37 @@
           <h2>Secure Admin Login</h2>
           <p class="account-note">Only authorized administrators may proceed to the Enterprise Admin Dashboard.</p>
 
-          <div class="account-toolbar" data-admin-login-denied hidden>
-            <p class="form-status" data-state="error" style="margin:0 0 10px">You do not have administrator permissions. Signed in as <strong data-admin-denied-email></strong>.</p>
+          <div class="auth-session-card" data-admin-login-denied hidden>
+            <div class="auth-session-head">
+              <strong style="color:var(--primary)">Administrator Access Required</strong>
+              <span class="auth-role-badge">Customer Session</span>
+            </div>
+            <p class="form-status" data-state="error" style="margin:0">You do not have administrator permissions. Currently signed in as <strong data-admin-denied-email></strong>.</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <a class="button button-sm" href="/portal.html">Go to Customer Portal</a>
-              <button class="button button-outline button-sm" type="button" data-logout>Sign out</button>
+              <button class="button button-outline button-sm" type="button" data-logout>Sign out &amp; Switch Account</button>
             </div>
           </div>
 
-          <form data-admin-login-form>
-            <div class="form-grid">
-              <div class="field field-full"><label for="admin-login-email">Administrator Email</label><input id="admin-login-email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
-              <div class="field field-full">
-                <label for="admin-login-password">Password</label>
-                <div class="password-wrap">
-                  <input id="admin-login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
-                  <button class="password-toggle" type="button" data-password-toggle aria-pressed="false" aria-label="Toggle password visibility">Show</button>
+          <div data-admin-login-guest>
+            <form data-admin-login-form>
+              <div class="form-grid">
+                <div class="field field-full"><label for="admin-login-email">Administrator Email</label><input id="admin-login-email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
+                <div class="field field-full">
+                  <label for="admin-login-password">Password</label>
+                  <div class="password-wrap">
+                    <input id="admin-login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+                    <button class="password-toggle" type="button" data-password-toggle aria-pressed="false" aria-label="Toggle password visibility">Show</button>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="form-actions"><button class="button" type="submit">Sign In to Admin Console</button></div>
-            <p class="form-status" aria-live="polite"></p>
-          </form>
+              <div class="form-actions"><button class="button" type="submit">Sign In to Admin Console</button></div>
+              <p class="form-status" aria-live="polite"></p>
+            </form>
 
-          <p class="auth-links">Customer user? <a href="/login.html">Sign in via Customer Login</a>.</p>
-          <p class="account-note">Need Super Admin provisioning? Run <code>node scripts/provision-admin.js &lt;email&gt;</code> on the server or apply the approved SQL provisioning migration.</p>
+            <p class="auth-links">Customer user? <a href="/login.html">Sign in via Customer Login</a>.</p>
+            <p class="account-note">Need Super Admin provisioning? Run <code>node scripts/provision-admin.js &lt;email&gt;</code> on the server or apply the approved SQL provisioning migration.</p>
+          </div>
         </div>
       </div>
     </section>

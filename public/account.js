@@ -96,29 +96,54 @@ function animateCounter(el, target) {
   requestAnimationFrame(step);
 }
 
+function buildSvgIcon(paths, size = 22) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.9");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  for (const d of paths) {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d);
+    svg.append(p);
+  }
+  return svg;
+}
+
 const SERVICE_META = {
   "web-design-development": {
-    icon: "↗",
+    colorClass: "",
+    paths: ["M3 5h18v12H3z", "M8 21h8", "M12 17v4"],
     benefits: ["Responsive mobile-first layouts", "Accessible semantic HTML & fast load times", "Conversion-focused UX architecture"],
   },
   "seo": {
-    icon: "⌕",
+    colorClass: "cyan",
+    paths: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M21 21l-4.35-4.35"],
     benefits: ["Technical SEO & structured metadata", "Search-intent content optimization", "Measurable organic visibility tracking"],
   },
   "brand-identity": {
-    icon: "✳",
+    colorClass: "purple",
+    paths: ["M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"],
     benefits: ["Logo & visual design systems", "Consistent typography & color palettes", "Digital brand guidelines for teams"],
   },
   "digital-marketing": {
-    icon: "◎",
+    colorClass: "magenta",
+    paths: ["M3 11l18-5v12L3 13z", "M11.6 16.8a3 3 0 1 1-5.8-1.6"],
     benefits: ["Targeted campaign strategy", "Clear conversion funnel messaging", "Performance-driven audience outreach"],
   },
   "cloud-solutions": {
-    icon: "☁",
+    colorClass: "cyan",
+    paths: ["M17.5 19H7a5 5 0 0 1-.5-9.98A6 6 0 0 1 18.2 10a4.5 4.5 0 0 1-.7 9z"],
     benefits: ["Serverless & managed Postgres hosting", "Secure authentication & API integration", "Scalable production deployments"],
   },
   "analytics": {
-    icon: "▥",
+    colorClass: "purple",
+    paths: ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"],
     benefits: ["Actionable KPI dashboards", "User journey & funnel visibility", "Data-backed product decisions"],
   },
 };
@@ -150,6 +175,13 @@ function buildProductCard(item) {
   card.className = "product-card";
   card.dataset.productSlug = item.slug;
 
+  const visual = document.createElement("div");
+  visual.className = "product-card-visual";
+  const visualIcon = buildSvgIcon(["M12 2L3 7l9 5 9-5-9-5z", "M3 17l9 5 9-5", "M3 12l9 5 9-5"], 20);
+  visualIcon.style.color = "var(--blue)";
+  visual.append(visualIcon);
+  addTextElement(visual, "span", "product-visual-tag", item.category);
+
   const head = document.createElement("div");
   head.className = "product-card-head";
   addTextElement(head, "span", "product-category", item.category);
@@ -180,13 +212,14 @@ function buildProductCard(item) {
   quoteBtn.textContent = "Request a Quote";
 
   actions.append(detailsBtn, quoteBtn);
-  card.append(head, title, desc, price, actions);
+  card.append(visual, head, title, desc, price, actions);
   return card;
 }
 
 function buildServiceCard(item) {
   const meta = SERVICE_META[item.slug] || {
-    icon: "◆",
+    colorClass: "",
+    paths: ["M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"],
     benefits: ["Tailored architecture & delivery", "Reliable ongoing support", "Connected with your digital tools"],
   };
 
@@ -195,9 +228,9 @@ function buildServiceCard(item) {
   card.dataset.serviceSlug = item.slug;
 
   const badge = document.createElement("div");
-  badge.className = "icon-badge";
+  badge.className = meta.colorClass ? `icon-badge ${meta.colorClass}` : "icon-badge";
   badge.setAttribute("aria-hidden", "true");
-  badge.textContent = meta.icon;
+  badge.append(buildSvgIcon(meta.paths, 22));
 
   const title = document.createElement("h3");
   title.textContent = item.name;
@@ -270,6 +303,7 @@ async function initializeDynamicCatalogViews() {
       const grid = catalogRoot.querySelector("[data-products-grid]");
       const filtersWrap = catalogRoot.querySelector("[data-category-filters]");
       const categorySelect = catalogRoot.querySelector("[data-category-select]");
+      const sortSelect = catalogRoot.querySelector("[data-product-sort]");
       const searchInput = catalogRoot.querySelector("[data-product-search]");
       const paginationWrap = catalogRoot.querySelector("[data-products-pagination]");
       const emptyEl = catalogRoot.querySelector("[data-product-search-empty]");
@@ -278,7 +312,16 @@ async function initializeDynamicCatalogViews() {
       let activeGroup = "All";
       let exactCategory = "All";
       let searchQuery = "";
+      let sortMode = "default";
       let currentPage = 1;
+
+      if (sortSelect) {
+        sortSelect.addEventListener("change", () => {
+          sortMode = sortSelect.value || "default";
+          currentPage = 1;
+          renderProducts();
+        });
+      }
 
       if (categorySelect) {
         categorySelect.replaceChildren(new Option(`All categories (${categories.length})`, "All"));
@@ -330,6 +373,22 @@ async function initializeDynamicCatalogViews() {
           const matchesQuery = !searchQuery || haystack.includes(searchQuery);
           return matchesCat && matchesQuery;
         });
+
+        if (sortMode === "name_asc") {
+          filtered.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (sortMode === "price_asc") {
+          filtered.sort((a, b) => {
+            const pa = a.price_amount === null ? Number.MAX_SAFE_INTEGER : Number(a.price_amount);
+            const pb = b.price_amount === null ? Number.MAX_SAFE_INTEGER : Number(b.price_amount);
+            return pa - pb || a.name.localeCompare(b.name);
+          });
+        } else if (sortMode === "quote_first") {
+          filtered.sort((a, b) => {
+            const qa = a.price_amount === null ? 0 : 1;
+            const qb = b.price_amount === null ? 0 : 1;
+            return qa - qb || a.name.localeCompare(b.name);
+          });
+        }
 
         const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
         if (currentPage > totalPages) currentPage = totalPages;
@@ -521,18 +580,26 @@ function initializeLogin() {
   if (!form) return;
 
   const activeBanner = document.querySelector("[data-login-active]");
+  const guestView = document.querySelector("[data-login-guest-view]");
   if (activeBanner) {
     apiRequest("/api/auth/session?optional=1")
       .then((session) => {
         if (!session.authenticated || !session.user) return;
         const emailEl = document.querySelector("[data-login-active-email]");
         if (emailEl) emailEl.textContent = session.user.email;
+        const roleBadge = document.querySelector("[data-login-active-role]");
+        const isSuperAdmin = session.profile?.role === "super_admin";
+        if (roleBadge) roleBadge.textContent = isSuperAdmin ? "Super Admin" : "Customer";
+
         const portalLink = document.querySelector("[data-login-portal-link]");
-        if (portalLink && session.profile?.role === "super_admin") {
+        const secondaryLink = document.querySelector("[data-login-secondary-link]");
+        if (portalLink && isSuperAdmin) {
           portalLink.href = "/admin.html";
-          portalLink.textContent = "Open admin console";
+          portalLink.textContent = "Open Admin Dashboard";
+          if (secondaryLink) secondaryLink.hidden = false;
         }
         activeBanner.hidden = false;
+        if (guestView) guestView.hidden = true;
       })
       .catch(() => {});
   }
@@ -579,6 +646,7 @@ function initializeAdminLogin() {
 
   const deniedBanner = document.querySelector("[data-admin-login-denied]");
   const deniedEmail = document.querySelector("[data-admin-denied-email]");
+  const guestBox = document.querySelector("[data-admin-login-guest]");
 
   apiRequest("/api/auth/session?optional=1")
     .then((session) => {
@@ -589,6 +657,7 @@ function initializeAdminLogin() {
       }
       if (deniedEmail && session.user?.email) deniedEmail.textContent = session.user.email;
       if (deniedBanner) deniedBanner.hidden = false;
+      if (guestBox) guestBox.hidden = true;
     })
     .catch(() => {});
 
@@ -613,6 +682,7 @@ function initializeAdminLogin() {
         notifyToast(msg, "error");
         if (deniedEmail && session.user?.email) deniedEmail.textContent = session.user.email;
         if (deniedBanner) deniedBanner.hidden = false;
+        if (guestBox) guestBox.hidden = true;
         return;
       }
 
@@ -627,18 +697,24 @@ function initializeAdminLogin() {
   });
 }
 
-function setupSidebarNavigation(rootSelector) {
+function setupSidebarNavigation(rootSelector, scopeLabel = "Dashboard") {
   const root = document.querySelector(rootSelector);
-  if (!root) return;
+  if (!root) return () => {};
 
   const tabs = [...root.querySelectorAll("[data-tab-target]")];
   const panels = [...root.querySelectorAll("[data-tab-panel]")];
   const sidebar = root.querySelector(".dashboard-sidebar");
   const mobileBtn = root.querySelector("[data-sidebar-toggle]");
+  const crumbEl = root.querySelector("[data-dashboard-breadcrumb]");
+  const titleEl = root.querySelector("[data-dashboard-title]");
 
   const activate = (target) => {
     tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.tabTarget === target));
     panels.forEach((p) => { p.hidden = p.dataset.tabPanel !== target; });
+    const activeTab = tabs.find((t) => t.dataset.tabTarget === target);
+    const cleanTitle = (activeTab?.textContent || target).replace(/^\d+\.\s*/, "").trim();
+    if (crumbEl) crumbEl.textContent = `${scopeLabel} / ${cleanTitle}`;
+    if (titleEl) titleEl.textContent = cleanTitle;
     if (sidebar && mobileBtn) {
       sidebar.classList.remove("is-open");
       mobileBtn.setAttribute("aria-expanded", "false");
@@ -655,6 +731,8 @@ function setupSidebarNavigation(rootSelector) {
       mobileBtn.setAttribute("aria-expanded", String(open));
     });
   }
+
+  return activate;
 }
 
 function renderCustomerProfile(profile, email, catalogItems, container) {
@@ -793,9 +871,10 @@ async function loadCustomerPortal() {
   const area = document.querySelector("[data-customer-area]");
   if (!area) return;
 
-  setupSidebarNavigation("[data-customer-area]");
+  setupSidebarNavigation("[data-customer-area]", "Customer Portal");
 
   const status = document.querySelector("[data-portal-status]");
+  const loadingEl = document.querySelector("[data-portal-loading]");
   try {
     const [session, catalog] = await Promise.all([
       apiRequest("/api/auth/session?optional=1"),
@@ -803,6 +882,7 @@ async function loadCustomerPortal() {
       initializeCatalogSelects(),
     ]);
 
+    if (loadingEl) loadingEl.hidden = true;
     if (!session.authenticated || !session.profile) {
       showStatus(status, "Please sign in to access your customer portal.", "error");
       const login = document.querySelector("[data-portal-login]");
@@ -817,6 +897,10 @@ async function loadCustomerPortal() {
     document.querySelectorAll("[data-customer-first]").forEach((el) => {
       el.textContent = session.profile.full_name;
     });
+    const avatarEl = document.querySelector("[data-customer-avatar]");
+    if (avatarEl) {
+      avatarEl.textContent = (session.profile.full_name || "C").trim().slice(0, 2).toUpperCase();
+    }
 
     renderCustomerProfile(session.profile, session.user.email, catalog, document.querySelector("[data-customer-profile]"));
     fillProfileSettingsForm(document.querySelector("[data-profile-settings-form]"), session.profile);
@@ -1221,16 +1305,185 @@ function wireAutoSlug(form) {
   return () => { edited = false; };
 }
 
+function renderOverviewCharts(container, enquiries, catalogItems) {
+  if (!container) return;
+  container.replaceChildren();
+
+  // Chart 1: Enquiry Status Distribution (SVG Donut)
+  const statusCard = document.createElement("div");
+  statusCard.className = "account-card";
+  addTextElement(statusCard, "h2", "", "Enquiry Status Distribution");
+  addTextElement(statusCard, "p", "account-note", "Live PostgreSQL enquiry status split.");
+  const statusDefs = [
+    { key: "new", label: "New", color: "#2563EB" },
+    { key: "in_progress", label: "In Progress", color: "#F59E0B" },
+    { key: "responded", label: "Responded", color: "#16A34A" },
+    { key: "closed", label: "Closed", color: "#64748B" },
+  ];
+  const totalEnq = enquiries.length;
+  const donutWrap = document.createElement("div");
+  donutWrap.className = "donut-layout";
+
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 120 120");
+  svg.setAttribute("width", "124");
+  svg.setAttribute("height", "124");
+  svg.setAttribute("aria-label", "Enquiry status distribution chart");
+
+  const radius = 44;
+  const circumference = 2 * Math.PI * radius;
+  const baseCircle = document.createElementNS(ns, "circle");
+  baseCircle.setAttribute("cx", "60");
+  baseCircle.setAttribute("cy", "60");
+  baseCircle.setAttribute("r", String(radius));
+  baseCircle.setAttribute("fill", "none");
+  baseCircle.setAttribute("stroke", "#E2E8F0");
+  baseCircle.setAttribute("stroke-width", "14");
+  svg.append(baseCircle);
+
+  let offset = 0;
+  if (totalEnq > 0) {
+    for (const def of statusDefs) {
+      const count = enquiries.filter((e) => e.status === def.key).length;
+      if (!count) continue;
+      const slice = (count / totalEnq) * circumference;
+      const arc = document.createElementNS(ns, "circle");
+      arc.setAttribute("cx", "60");
+      arc.setAttribute("cy", "60");
+      arc.setAttribute("r", String(radius));
+      arc.setAttribute("fill", "none");
+      arc.setAttribute("stroke", def.color);
+      arc.setAttribute("stroke-width", "14");
+      arc.setAttribute("stroke-dasharray", `${slice} ${circumference}`);
+      arc.setAttribute("stroke-dashoffset", String(-offset));
+      arc.setAttribute("transform", "rotate(-90 60 60)");
+      svg.append(arc);
+      offset += slice;
+    }
+  }
+  const centerText = document.createElementNS(ns, "text");
+  centerText.setAttribute("x", "60");
+  centerText.setAttribute("y", "65");
+  centerText.setAttribute("text-anchor", "middle");
+  centerText.setAttribute("font-size", "18");
+  centerText.setAttribute("font-weight", "800");
+  centerText.setAttribute("fill", "#080D24");
+  centerText.textContent = String(totalEnq);
+  svg.append(centerText);
+
+  const legend = document.createElement("div");
+  legend.className = "donut-legend";
+  for (const def of statusDefs) {
+    const count = enquiries.filter((e) => e.status === def.key).length;
+    const item = document.createElement("div");
+    item.className = "legend-item";
+    const lbl = document.createElement("span");
+    lbl.className = "legend-label";
+    const dot = document.createElement("span");
+    dot.className = "legend-dot";
+    dot.style.background = def.color;
+    lbl.append(dot, document.createTextNode(def.label));
+    addTextElement(item, "strong", "", String(count));
+    item.prepend(lbl);
+    legend.append(item);
+  }
+  donutWrap.append(svg, legend);
+  statusCard.append(donutWrap);
+
+  // Chart 2: Monthly Enquiry Trends (SVG Bar Chart from real created_at)
+  const monthlyCard = document.createElement("div");
+  monthlyCard.className = "account-card";
+  addTextElement(monthlyCard, "h2", "", "Monthly Enquiry Trends");
+  addTextElement(monthlyCard, "p", "account-note", "Real enquiry submissions grouped by month.");
+  const monthBuckets = new Map();
+  for (const e of enquiries) {
+    const dt = new Date(e.created_at);
+    if (Number.isNaN(dt.getTime())) continue;
+    const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+    monthBuckets.set(key, (monthBuckets.get(key) || 0) + 1);
+  }
+  const monthEntries = [...monthBuckets.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-6);
+  if (!monthEntries.length) {
+    addTextElement(monthlyCard, "p", "empty-state", "No enquiry trend data recorded in PostgreSQL yet.");
+  } else {
+    const wrap = document.createElement("div");
+    wrap.className = "svg-chart-wrap";
+    const chartSvg = document.createElementNS(ns, "svg");
+    chartSvg.setAttribute("viewBox", "0 0 300 130");
+    chartSvg.setAttribute("width", "100%");
+    chartSvg.setAttribute("height", "130");
+    chartSvg.setAttribute("aria-label", "Monthly enquiry trends bar chart");
+    const maxCount = Math.max(1, ...monthEntries.map((x) => x[1]));
+    const colW = Math.floor(260 / monthEntries.length);
+    monthEntries.forEach(([month, val], idx) => {
+      const barH = Math.max(12, Math.round((val / maxCount) * 80));
+      const x = 24 + idx * colW + Math.max(4, Math.floor(colW * 0.2));
+      const bw = Math.max(16, Math.floor(colW * 0.6));
+      const y = 96 - barH;
+      const rect = document.createElementNS(ns, "rect");
+      rect.setAttribute("x", String(x));
+      rect.setAttribute("y", String(y));
+      rect.setAttribute("width", String(bw));
+      rect.setAttribute("height", String(barH));
+      rect.setAttribute("rx", "5");
+      rect.setAttribute("fill", "#2563EB");
+      chartSvg.append(rect);
+
+      const valTxt = document.createElementNS(ns, "text");
+      valTxt.setAttribute("x", String(x + bw / 2));
+      valTxt.setAttribute("y", String(y - 4));
+      valTxt.setAttribute("text-anchor", "middle");
+      valTxt.setAttribute("font-size", "10");
+      valTxt.setAttribute("font-weight", "700");
+      valTxt.setAttribute("fill", "#080D24");
+      valTxt.textContent = String(val);
+      chartSvg.append(valTxt);
+
+      const lblTxt = document.createElementNS(ns, "text");
+      lblTxt.setAttribute("x", String(x + bw / 2));
+      lblTxt.setAttribute("y", "116");
+      lblTxt.setAttribute("text-anchor", "middle");
+      lblTxt.setAttribute("font-size", "9");
+      lblTxt.setAttribute("fill", "#64748B");
+      lblTxt.textContent = month.slice(2);
+      chartSvg.append(lblTxt);
+    });
+    wrap.append(chartSvg);
+    monthlyCard.append(wrap);
+  }
+
+  // Chart 3: Product Category Distribution
+  const catMap = new Map();
+  for (const item of catalogItems.filter((i) => i.kind === "product")) {
+    catMap.set(item.category, (catMap.get(item.category) || 0) + 1);
+  }
+  const topCats = [...catMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([label, value]) => ({ label, value }));
+  const catCard = renderBarListCard("Product Category Distribution", "Top industries across catalog_items.", topCats);
+
+  container.append(statusCard, monthlyCard, catCard);
+}
+
 async function initializeAdmin() {
   const area = document.querySelector("[data-admin-area]");
   if (!area) return;
 
-  setupSidebarNavigation("[data-admin-area]");
+  const activateTab = setupSidebarNavigation("[data-admin-area]", "Admin Console");
   setupConfirmDialog();
 
   const status = document.querySelector("[data-admin-status]");
+  const loadingEl = document.querySelector("[data-admin-loading]");
+  const notifBtn = document.querySelector("[data-admin-notif-btn]");
+  if (notifBtn && typeof activateTab === "function") {
+    notifBtn.addEventListener("click", () => activateTab("enquiries"));
+  }
+
   try {
     const session = await apiRequest("/api/auth/session?optional=1");
+    if (loadingEl) loadingEl.hidden = true;
     if (!session.authenticated || !session.profile) {
       showStatus(status, "Authentication required. Redirecting to admin login…", "error");
       const login = document.querySelector("[data-admin-login]");
@@ -1250,6 +1503,10 @@ async function initializeAdmin() {
     document.querySelectorAll("[data-admin-email]").forEach((el) => {
       el.textContent = session.user.email;
     });
+    const adminAvatar = document.querySelector("[data-admin-avatar]");
+    if (adminAvatar) {
+      adminAvatar.textContent = (session.profile.full_name || "SA").trim().slice(0, 2).toUpperCase();
+    }
     fillProfileSettingsForm(document.querySelector("[data-profile-settings-form]"), session.profile);
 
     const [catalogRes, enquiriesRes, customersRes, messagesRes, downloadsRes, configRes] = await Promise.all([
@@ -1288,6 +1545,51 @@ async function initializeAdmin() {
       for (const [key, val] of Object.entries(map)) {
         const el = document.querySelector(`[data-admin-stat="${key}"]`);
         if (el) el.textContent = String(val);
+      }
+
+      const notifCount = document.querySelector("[data-admin-notif-count]");
+      if (notifCount) notifCount.textContent = String(pending.length);
+
+      renderOverviewCharts(document.querySelector("[data-admin-overview-charts]"), enquiries, catalogItems);
+
+      // Overview Recent Catalog & Download Activities
+      const actEl = document.querySelector("[data-admin-recent-activities]");
+      if (actEl) {
+        actEl.replaceChildren();
+        const activities = [
+          ...catalogItems
+            .filter((i) => i.updated_at)
+            .map((i) => ({
+              title: `${i.name} (${i.kind})`,
+              detail: `${i.category} · ${i.is_active ? "Active" : "Hidden"}`,
+              ts: i.updated_at,
+            })),
+          ...downloadItems.map((d) => ({
+            title: `Document: ${d.name}`,
+            detail: `${d.category} · ${d.download_count || 0} downloads`,
+            ts: d.updated_at || d.created_at,
+          })),
+        ]
+          .filter((a) => a.ts)
+          .sort((a, b) => new Date(b.ts).getTime() - new Date(a.ts).getTime())
+          .slice(0, 5);
+
+        if (!activities.length) {
+          addTextElement(actEl, "p", "empty-state", "No recent catalog or download changes recorded yet.");
+        } else {
+          for (const act of activities) {
+            const row = document.createElement("div");
+            row.className = "activity-item";
+            const left = document.createElement("div");
+            addTextElement(left, "strong", "", act.title);
+            addTextElement(left, "span", "", act.detail);
+            const dt = new Date(act.ts);
+            const right = addTextElement(row, "time", "enquiry-date", Number.isNaN(dt.getTime()) ? "" : dt.toLocaleDateString());
+            row.prepend(left);
+            row.append(right);
+            actEl.append(row);
+          }
+        }
       }
 
       // Overview Recent Enquiries

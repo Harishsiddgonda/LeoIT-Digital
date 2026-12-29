@@ -3,7 +3,7 @@ const { createAdminClient, getAuthContext } = require("./_lib/supabase");
 
 const CURRENCIES = new Set(["INR", "USD", "EUR", "GBP"]);
 const KINDS = new Set(["product", "service"]);
-const SELECT_FIELDS = "slug, name, kind, category, description, price_amount, currency, is_active";
+const SELECT_FIELDS = "slug, name, kind, category, description, price_amount, currency, is_active, updated_at";
 
 function validatePriceAndCurrency(amount, currency) {
   if (amount !== undefined && amount !== null && (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > 9999999999.99)) {

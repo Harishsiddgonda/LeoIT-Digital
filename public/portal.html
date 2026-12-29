@@ -27,9 +27,32 @@
     </div>
   </header>
   <main>
-    <section class="page-banner"><div class="container"><p class="eyebrow">Your LeoIT Digital Workspace</p><h1>Customer Dashboard</h1><p>Manage your profile, submit and track enquiries, explore product details, and access official downloads.</p></div></section>
-    <section class="section">
+    <section class="workspace-banner">
+      <div class="container workspace-banner-inner">
+        <div>
+          <nav class="workspace-breadcrumb" aria-label="Breadcrumb">
+            <a href="/index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>Customer Portal</span>
+          </nav>
+          <h1>Customer Dashboard</h1>
+          <p>Manage your profile, submit and track enquiries, explore product details, and access official downloads.</p>
+        </div>
+        <div class="workspace-pill">
+          <span class="workspace-pill-dot" aria-hidden="true"></span>
+          <span>Account Isolated via RLS</span>
+        </div>
+      </div>
+    </section>
+    <section class="section dashboard-section">
       <div class="container">
+        <div data-portal-loading>
+          <div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px">
+            <div class="skeleton-card" style="height:110px" aria-hidden="true"></div>
+            <div class="skeleton-card" style="height:110px" aria-hidden="true"></div>
+            <div class="skeleton-card" style="height:110px" aria-hidden="true"></div>
+          </div>
+        </div>
         <p class="form-status" data-portal-status role="status">Checking your account…</p>
         <p class="account-note" data-portal-login hidden><a href="/login.html?next=%2Fportal.html">Sign in to continue</a> or <a href="/register.html">create a customer account</a>.</p>
 
@@ -58,6 +81,19 @@
             </aside>
 
             <div class="dashboard-main">
+              <div class="dashboard-topbar">
+                <div>
+                  <span class="dashboard-crumb" data-dashboard-breadcrumb>Customer Portal / Profile</span>
+                  <h2 class="dashboard-topbar-title" data-dashboard-title>Customer Profile</h2>
+                </div>
+                <div class="dashboard-topbar-meta">
+                  <div class="profile-chip">
+                    <span class="profile-avatar" data-customer-avatar aria-hidden="true">C</span>
+                    <span data-customer-first>Customer</span>
+                  </div>
+                </div>
+              </div>
+
               <!-- 1. Customer Profile & Overview -->
               <div class="dashboard-panel" data-tab-panel="overview">
                 <div class="account-card" style="margin-bottom:20px">

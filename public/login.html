@@ -44,29 +44,39 @@
         </aside>
         <div class="account-card">
           <h2>Sign in</h2>
-          <div class="account-toolbar" data-login-active hidden>
-            <p class="account-note">Already signed in as <strong data-login-active-email></strong>.</p>
-            <div>
-              <a class="button button-sm" href="/portal.html" data-login-portal-link>Open portal</a>
-              <button class="button button-outline button-sm" type="button" data-logout>Sign out</button>
+          <div class="auth-session-card" data-login-active hidden>
+            <div class="auth-session-head">
+              <div>
+                <p class="account-note" style="margin:0">Signed in as</p>
+                <strong data-login-active-email style="font-size:1.05rem;color:var(--primary)"></strong>
+              </div>
+              <span class="auth-role-badge" data-login-active-role>Customer</span>
+            </div>
+            <p class="account-note" style="margin:0">Your active session is verified. Continue to your dashboard or sign out to switch accounts.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              <a class="button button-sm" href="/portal.html" data-login-portal-link>Open Customer Portal</a>
+              <a class="button button-outline button-sm" href="/portal.html" data-login-secondary-link hidden>Customer View</a>
+              <button class="button button-danger button-sm" type="button" data-logout>Sign out</button>
             </div>
           </div>
-          <form data-login-form>
-            <div class="form-grid">
-              <div class="field field-full"><label for="login-email">Email</label><input id="login-email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
-              <div class="field field-full">
-                <label for="login-password">Password</label>
-                <div class="password-wrap">
-                  <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
-                  <button class="password-toggle" type="button" data-password-toggle aria-pressed="false" aria-label="Toggle password visibility">Show</button>
+          <div data-login-guest-view>
+            <form data-login-form>
+              <div class="form-grid">
+                <div class="field field-full"><label for="login-email">Email</label><input id="login-email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
+                <div class="field field-full">
+                  <label for="login-password">Password</label>
+                  <div class="password-wrap">
+                    <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+                    <button class="password-toggle" type="button" data-password-toggle aria-pressed="false" aria-label="Toggle password visibility">Show</button>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="form-actions"><button class="button" type="submit">Sign in</button></div>
-            <p class="form-status" aria-live="polite"></p>
-          </form>
-          <p class="auth-links">New to LeoIT Digital? <a href="/register.html">Create a customer account</a>.</p>
-          <p class="account-note">Super-admin access is granted privately by an authorized administrator. Public registration cannot create admin accounts.</p>
+              <div class="form-actions"><button class="button" type="submit">Sign in</button></div>
+              <p class="form-status" aria-live="polite"></p>
+            </form>
+            <p class="auth-links">New to LeoIT Digital? <a href="/register.html">Create a customer account</a>.</p>
+            <p class="account-note">Forgot password or need account help? <a href="/contact.html">Contact LeoIT Digital support</a>.</p>
+          </div>
         </div>
       </div>
     </section>

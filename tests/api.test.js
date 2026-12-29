@@ -879,3 +879,25 @@ test("role update in customers API logs audit event", async () => {
     assert.equal(auditEntries[0].row.previous_role, "customer");
   });
 });
+
+test("design system tokens, session UX fix, sorting, and workspace headers are present", () => {
+  const rootDir = path.resolve(__dirname, "..");
+  const css = fs.readFileSync(path.join(rootDir, "public", "style.css"), "utf8");
+  const loginHtml = fs.readFileSync(path.join(rootDir, "public", "login.html"), "utf8");
+  const productsHtml = fs.readFileSync(path.join(rootDir, "public", "products.html"), "utf8");
+  const adminHtml = fs.readFileSync(path.join(rootDir, "public", "admin.html"), "utf8");
+  const portalHtml = fs.readFileSync(path.join(rootDir, "public", "portal.html"), "utf8");
+  const accountJs = fs.readFileSync(path.join(rootDir, "public", "account.js"), "utf8");
+
+  assert.match(css, /#101C3F/);
+  assert.match(css, /#F5F7FF/);
+  assert.match(css, /--gradient-6:/);
+  assert.match(css, /\.workspace-banner/);
+  assert.match(css, /\.dashboard-topbar/);
+  assert.match(loginHtml, /data-login-guest-view/);
+  assert.match(productsHtml, /data-product-sort/);
+  assert.match(adminHtml, /data-admin-overview-charts/);
+  assert.match(portalHtml, /data-dashboard-breadcrumb/);
+  assert.match(accountJs, /function renderOverviewCharts/);
+  assert.match(accountJs, /guestView\.hidden = true/);
+});
