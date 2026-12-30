@@ -1017,10 +1017,15 @@ test("Product and Service Management forms start hidden with collapsible buttons
   assert.match(adminHtml, /data-admin-svc-category/);
   assert.match(adminHtml, /data-admin-services-pagination/);
   assert.match(adminHtml, /id="admin-edit-product-modal"/);
+  assert.match(adminHtml, /Update Product/);
   assert.match(adminHtml, /id="admin-edit-service-modal"/);
+  assert.match(adminHtml, /Update Service/);
   assert.match(servicesHtml, /data-service-search/);
   assert.match(servicesHtml, /data-service-category-select/);
   assert.match(servicesHtml, /id="service-detail-modal"/);
+  const productsHtml = fs.readFileSync(path.join(rootDir, "public", "products.html"), "utf8");
+  assert.match(productsHtml, /data-detail-image/);
   assert.match(accountJs, /archiveCatalogItem/);
   assert.match(accountJs, /openServiceDetailModal/);
+  assert.equal((adminHtml.match(/<form\b/g) || []).length, (adminHtml.match(/<\/form>/g) || []).length);
 });

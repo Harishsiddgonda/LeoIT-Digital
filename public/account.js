@@ -178,6 +178,16 @@ function openProductDetailModal(item) {
   modal.querySelector("[data-detail-category]").textContent = item.category;
   modal.querySelector("[data-detail-title]").textContent = item.name;
   modal.querySelector("[data-detail-description]").textContent = item.description;
+  const imgEl = modal.querySelector("[data-detail-image]");
+  if (imgEl) {
+    if (isSafeImageUrl(item.image_url)) {
+      imgEl.src = item.image_url;
+      imgEl.alt = item.name;
+      imgEl.hidden = false;
+    } else {
+      imgEl.hidden = true;
+    }
+  }
   modal.querySelector("[data-detail-price]").textContent = formatPrice(item);
   modal.querySelector("[data-detail-slug]").textContent = `Catalog ID: ${item.slug}`;
 
