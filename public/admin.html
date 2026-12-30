@@ -146,19 +146,37 @@
 
               <!-- 2. Product Management (Full CRUD) -->
               <div class="dashboard-panel" data-tab-panel="products" hidden>
-                <div class="account-card" style="margin-bottom:20px">
-                  <h2>Add New Product</h2>
+                <div class="mgmt-header-bar">
+                  <div>
+                    <h2 class="mgmt-header-title">Product Management</h2>
+                    <p class="mgmt-header-sub">Create, price, publish, archive, or delete catalog products stored in PostgreSQL.</p>
+                  </div>
+                  <button class="button button-sm" type="button" data-toggle-create-product aria-expanded="false">+ Add New Product</button>
+                </div>
+
+                <div class="account-card collapsible-form-card" data-create-product-card hidden>
+                  <div class="collapsible-form-head">
+                    <h2>Add New Product</h2>
+                    <button class="button button-outline button-sm" type="button" data-cancel-create-product>Cancel</button>
+                  </div>
                   <form data-admin-create-product>
                     <input type="hidden" name="kind" value="product">
                     <div class="form-grid">
                       <div class="field"><label for="new-prod-name">Product Name *</label><input id="new-prod-name" name="name" required maxlength="150"></div>
                       <div class="field"><label for="new-prod-slug">Slug *</label><input id="new-prod-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="auto-generated-from-name"></div>
                       <div class="field"><label for="new-prod-category">Category *</label><input id="new-prod-category" name="category" required maxlength="80" placeholder="e.g. Cloud &amp; DevOps"></div>
-                      <div class="field"><label for="new-prod-price">Price (optional)</label><input id="new-prod-price" name="price_amount" type="number" min="0" step="0.01" placeholder="Leave blank for quote"></div>
+                      <div class="field"><label for="new-prod-price">Price (optional)</label><input id="new-prod-price" name="price_amount" type="number" min="0" step="0.01" placeholder="Leave blank for Request a Quote"></div>
                       <div class="field"><label for="new-prod-currency">Currency</label><select id="new-prod-currency" name="currency"><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select></div>
-                      <div class="field field-full"><label for="new-prod-desc">Description *</label><textarea id="new-prod-desc" name="description" required maxlength="500"></textarea></div>
+                      <div class="field"><label for="new-prod-visibility">Visibility Status</label><select id="new-prod-visibility" name="is_active"><option value="true">Active (visible to customers)</option><option value="false">Inactive (hidden)</option></select></div>
+                      <div class="field field-full"><label for="new-prod-image">Product Image URL (optional)</label><input id="new-prod-image" name="image_url" type="url" maxlength="500" placeholder="https://example.com/product.jpg"></div>
+                      <div class="field field-full"><label for="new-prod-short-desc">Short Description (optional)</label><input id="new-prod-short-desc" name="short_description" maxlength="240" placeholder="One-line summary shown on product cards"></div>
+                      <div class="field field-full"><label for="new-prod-desc">Description *</label><textarea id="new-prod-desc" name="description" required maxlength="1000"></textarea></div>
                     </div>
-                    <div class="form-actions"><button class="button" type="submit">Add product</button></div>
+                    <div class="form-actions">
+                      <button class="button" type="submit">Save Product</button>
+                      <button class="button button-outline" type="button" data-cancel-create-product>Cancel</button>
+                    </div>
+                    <p class="form-status" data-create-product-status aria-live="polite"></p>
                   </form>
                 </div>
 
@@ -166,11 +184,12 @@
                   <h2>Manage Products &amp; Pricing</h2>
                   <div class="table-toolbar" style="margin-top:12px">
                     <input type="search" placeholder="Search product name, category, slug…" data-admin-prod-search aria-label="Search products">
-                    <select data-admin-prod-status aria-label="Filter products by visibility"><option value="all">All visibility</option><option value="active">Active only</option><option value="hidden">Hidden only</option></select>
+                    <select data-admin-prod-category aria-label="Filter products by category"><option value="all">All categories</option></select>
+                    <select data-admin-prod-status aria-label="Filter products by visibility"><option value="all">All visibility</option><option value="active">Active only</option><option value="hidden">Inactive only</option></select>
                   </div>
                   <div class="data-table-wrap">
                     <table class="data-table">
-                      <thead><tr><th>Product</th><th>Price</th><th>Currency</th><th>Visibility</th><th>Actions</th></tr></thead>
+                      <thead><tr><th>Product Name</th><th>Category</th><th>Price</th><th>Currency</th><th>Visibility</th><th>Created Date</th><th>Actions</th></tr></thead>
                       <tbody data-admin-products-tbody></tbody>
                     </table>
                   </div>
@@ -180,17 +199,36 @@
 
               <!-- 3. Service Management (Full CRUD) -->
               <div class="dashboard-panel" data-tab-panel="services" hidden>
-                <div class="account-card" style="margin-bottom:20px">
-                  <h2>Add New Service</h2>
+                <div class="mgmt-header-bar">
+                  <div>
+                    <h2 class="mgmt-header-title">Service Management</h2>
+                    <p class="mgmt-header-sub">Publish, edit features, archive, or remove services dynamically connected to the public site.</p>
+                  </div>
+                  <button class="button button-sm" type="button" data-toggle-create-service aria-expanded="false">+ Add New Service</button>
+                </div>
+
+                <div class="account-card collapsible-form-card" data-create-service-card hidden>
+                  <div class="collapsible-form-head">
+                    <h2>Add New Service</h2>
+                    <button class="button button-outline button-sm" type="button" data-cancel-create-service>Cancel</button>
+                  </div>
                   <form data-admin-create-service>
                     <input type="hidden" name="kind" value="service">
                     <div class="form-grid">
                       <div class="field"><label for="new-svc-name">Service Name *</label><input id="new-svc-name" name="name" required maxlength="150"></div>
                       <div class="field"><label for="new-svc-slug">Slug *</label><input id="new-svc-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="auto-generated-from-name"></div>
-                      <div class="field field-full"><label for="new-svc-category">Category *</label><input id="new-svc-category" name="category" required maxlength="80" value="Digital Services"></div>
-                      <div class="field field-full"><label for="new-svc-desc">Description *</label><textarea id="new-svc-desc" name="description" required maxlength="500"></textarea></div>
+                      <div class="field"><label for="new-svc-category">Category *</label><input id="new-svc-category" name="category" required maxlength="80" value="Digital Services"></div>
+                      <div class="field"><label for="new-svc-visibility">Visibility Status</label><select id="new-svc-visibility" name="is_active"><option value="true">Active (visible to customers)</option><option value="false">Inactive (hidden)</option></select></div>
+                      <div class="field field-full"><label for="new-svc-short-desc">Short Description (optional)</label><input id="new-svc-short-desc" name="short_description" maxlength="240" placeholder="Concise overview for service cards"></div>
+                      <div class="field field-full"><label for="new-svc-desc">Full Description *</label><textarea id="new-svc-desc" name="description" required maxlength="1000"></textarea></div>
+                      <div class="field field-full"><label for="new-svc-features">Service Features (one per line, max 12)</label><textarea id="new-svc-features" name="features" placeholder="Responsive mobile-first layouts&#10;Accessible semantic HTML&#10;Ongoing production support"></textarea></div>
+                      <div class="field field-full"><label for="new-svc-image">Service Image URL (optional)</label><input id="new-svc-image" name="image_url" type="url" maxlength="500" placeholder="https://example.com/service.jpg"></div>
                     </div>
-                    <div class="form-actions"><button class="button" type="submit">Add service</button></div>
+                    <div class="form-actions">
+                      <button class="button" type="submit">Save Service</button>
+                      <button class="button button-outline" type="button" data-cancel-create-service>Cancel</button>
+                    </div>
+                    <p class="form-status" data-create-service-status aria-live="polite"></p>
                   </form>
                 </div>
 
@@ -198,14 +236,16 @@
                   <h2>Manage Services</h2>
                   <div class="table-toolbar" style="margin-top:12px">
                     <input type="search" placeholder="Search service name or description…" data-admin-svc-search aria-label="Search services">
-                    <select data-admin-svc-status aria-label="Filter services by visibility"><option value="all">All visibility</option><option value="active">Active only</option><option value="hidden">Hidden only</option></select>
+                    <select data-admin-svc-category aria-label="Filter services by category"><option value="all">All categories</option></select>
+                    <select data-admin-svc-status aria-label="Filter services by visibility"><option value="all">All visibility</option><option value="active">Active only</option><option value="hidden">Inactive only</option></select>
                   </div>
                   <div class="data-table-wrap">
                     <table class="data-table">
-                      <thead><tr><th>Service</th><th>Category</th><th>Visibility</th><th>Actions</th></tr></thead>
+                      <thead><tr><th>Service Name</th><th>Category</th><th>Description</th><th>Visibility</th><th>Created Date</th><th>Actions</th></tr></thead>
                       <tbody data-admin-services-tbody></tbody>
                     </table>
                   </div>
+                  <div class="pagination-bar" data-admin-services-pagination></div>
                 </div>
               </div>
 
@@ -371,18 +411,45 @@
     </section>
   </main>
 
-  <div class="modal" id="admin-edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-item-title" hidden>
+  <div class="modal" id="admin-edit-product-modal" role="dialog" aria-modal="true" aria-labelledby="edit-prod-title" hidden>
     <div class="modal-panel">
-      <button class="modal-close" type="button" data-close-modal aria-label="Close edit form">×</button>
-      <h2 id="edit-item-title">Edit catalog item</h2>
-      <form data-admin-edit-form>
-        <input type="hidden" name="slug">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close product edit form">×</button>
+      <h2 id="edit-prod-title">Edit Product</h2>
+      <form data-admin-edit-product-form>
+        <input type="hidden" name="original_slug">
         <div class="form-grid">
-          <div class="field"><label for="edit-item-name">Name *</label><input id="edit-item-name" name="name" required maxlength="150"></div>
-          <div class="field"><label for="edit-item-category">Category *</label><input id="edit-item-category" name="category" required maxlength="80"></div>
-          <div class="field field-full"><label for="edit-item-description">Description *</label><textarea id="edit-item-description" name="description" required maxlength="500"></textarea></div>
+          <div class="field"><label for="edit-prod-name">Product Name *</label><input id="edit-prod-name" name="name" required maxlength="150"></div>
+          <div class="field"><label for="edit-prod-slug">Slug *</label><input id="edit-prod-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"></div>
+          <div class="field"><label for="edit-prod-category">Category *</label><input id="edit-prod-category" name="category" required maxlength="80"></div>
+          <div class="field"><label for="edit-prod-price">Price (optional)</label><input id="edit-prod-price" name="price_amount" type="number" min="0" step="0.01" placeholder="Leave blank for Quote"></div>
+          <div class="field"><label for="edit-prod-currency">Currency</label><select id="edit-prod-currency" name="currency"><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select></div>
+          <div class="field"><label for="edit-prod-active">Visibility</label><select id="edit-prod-active" name="is_active"><option value="true">Active (visible to customers)</option><option value="false">Inactive (hidden)</option></select></div>
+          <div class="field field-full"><label for="edit-prod-image">Product Image URL (optional)</label><input id="edit-prod-image" name="image_url" type="url" maxlength="500" placeholder="https://..."></div>
+          <div class="field field-full"><label for="edit-prod-short-desc">Short Description (optional)</label><input id="edit-prod-short-desc" name="short_description" maxlength="240"></div>
+          <div class="field field-full"><label for="edit-prod-description">Description *</label><textarea id="edit-prod-description" name="description" required maxlength="1000"></textarea></div>
         </div>
-        <div class="form-actions"><button class="button" type="submit">Save details</button><button class="button button-outline" type="button" data-close-modal>Cancel</button></div>
+        <div class="form-actions"><button class="button" type="submit">Save Changes</button><button class="button button-outline" type="button" data-close-modal>Cancel</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="admin-edit-service-modal" role="dialog" aria-modal="true" aria-labelledby="edit-svc-title" hidden>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close service edit form">×</button>
+      <h2 id="edit-svc-title">Edit Service</h2>
+      <form data-admin-edit-service-form>
+        <input type="hidden" name="original_slug">
+        <div class="form-grid">
+          <div class="field"><label for="edit-svc-name">Service Name *</label><input id="edit-svc-name" name="name" required maxlength="150"></div>
+          <div class="field"><label for="edit-svc-slug">Slug *</label><input id="edit-svc-slug" name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"></div>
+          <div class="field"><label for="edit-svc-category">Category *</label><input id="edit-svc-category" name="category" required maxlength="80"></div>
+          <div class="field"><label for="edit-svc-active">Visibility</label><select id="edit-svc-active" name="is_active"><option value="true">Active (visible to customers)</option><option value="false">Inactive (hidden)</option></select></div>
+          <div class="field field-full"><label for="edit-svc-image">Service Image URL (optional)</label><input id="edit-svc-image" name="image_url" type="url" maxlength="500" placeholder="https://..."></div>
+          <div class="field field-full"><label for="edit-svc-short-desc">Short Description (optional)</label><input id="edit-svc-short-desc" name="short_description" maxlength="240"></div>
+          <div class="field field-full"><label for="edit-svc-description">Full Description *</label><textarea id="edit-svc-description" name="description" required maxlength="1000"></textarea></div>
+          <div class="field field-full"><label for="edit-svc-features">Service Features (one per line, max 12)</label><textarea id="edit-svc-features" name="features"></textarea></div>
+        </div>
+        <div class="form-actions"><button class="button" type="submit">Save Changes</button><button class="button button-outline" type="button" data-close-modal>Cancel</button></div>
       </form>
     </div>
   </div>

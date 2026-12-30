@@ -31,7 +31,18 @@
     <section class="section">
       <div class="container">
         <div class="section-heading"><p class="eyebrow">Live service offerings</p><h2>End-to-End Capabilities</h2><p>Each engagement includes discovery, transparent implementation, and dependable ongoing support.</p></div>
-        <p class="form-status" data-catalog-status aria-live="polite" style="text-align:center;margin-bottom:24px"></p>
+        <div class="catalog-toolbar">
+          <div class="product-search-row">
+            <div class="product-search-wrap">
+              <label class="sr-only" for="service-search">Search services</label>
+              <input class="product-search-input" id="service-search" type="search" placeholder="Search services by name, capability, or feature…" data-service-search>
+            </div>
+            <label class="sr-only" for="service-category-select">Service category</label>
+            <select class="product-category-select" id="service-category-select" data-service-category-select><option value="All">All categories</option></select>
+          </div>
+          <p class="form-status" data-catalog-status aria-live="polite" style="text-align:center"></p>
+        </div>
+        <p class="empty-state" data-service-search-empty hidden style="text-align:center">No active services match your search.</p>
         <div class="card-grid" data-services-container>
           <div class="skeleton-card" aria-hidden="true"></div>
           <div class="skeleton-card" aria-hidden="true"></div>
@@ -44,5 +55,17 @@
   </main>
   <footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="brand footer-brand" href="/index.html"><span class="brand-mark" aria-hidden="true">L<span class="brand-mark-accent">D</span></span><span>LeoIT Digital</span></a><p class="footer-about">Innovative software, intelligent applications, and dependable digital solutions for growing businesses.</p></div><div class="footer-column"><h3>Company</h3><ul><li><a href="/about.html">About us</a></li><li><a href="/services.html">Services</a></li><li><a href="/products.html">Products</a></li><li><a href="/contact.html">Contact</a></li></ul></div><div class="footer-column"><h3>Services</h3><ul><li><a href="/services.html">Web Development</a></li><li><a href="/services.html">Digital Marketing</a></li><li><a href="/services.html">SEO</a></li><li><a href="/services.html">Cloud Solutions</a></li></ul></div><div class="footer-column"><h3>Quick links</h3><ul><li><a href="/products.html">Product catalog</a></li><li><a href="/portal.html">Customer portal</a></li><li><a href="/register.html">Get started</a></li><li><a href="/login.html">Sign in</a></li></ul></div><div class="footer-column"><h3>Get in touch</h3><ul><li><a href="tel:+919632873237" data-config-phone>+91 96328 73237</a></li><li><a href="mailto:contact@example.com" data-config-email>contact@example.com</a></li></ul></div></div><div class="footer-bottom"><span>© <span data-current-year></span> LeoIT Digital. All rights reserved.</span><div class="footer-legal"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms &amp; Conditions</a></div></div></div></footer>
   <div class="floating-actions" aria-label="Quick contact"><a class="float-button float-whatsapp" href="https://wa.me/919632873237" data-config-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">W</a><a class="float-button" href="tel:+919632873237" data-config-phone data-config-href-only aria-label="Call LeoIT Digital">☎</a><button class="float-button to-top" type="button" aria-label="Scroll to top">↑</button></div>
+  <div class="modal" id="service-detail-modal" role="dialog" aria-modal="true" aria-labelledby="svc-detail-title" hidden>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close service details">×</button>
+      <span class="product-category" data-svc-detail-category></span>
+      <h2 id="svc-detail-title" data-svc-detail-title style="margin-top:12px"></h2>
+      <img class="catalog-thumb" data-svc-detail-image alt="" hidden style="margin-top:12px">
+      <p data-svc-detail-description></p>
+      <ul class="service-benefits" data-svc-detail-features></ul>
+      <p class="account-note" data-svc-detail-slug></p>
+      <div class="form-actions"><a class="button" href="/contact.html" data-svc-detail-enquire>Enquire Now</a><a class="button button-outline" href="/portal.html" data-svc-detail-portal>Enquire in Portal</a></div>
+    </div>
+  </div>
 </body>
 </html>

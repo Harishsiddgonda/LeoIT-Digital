@@ -15,10 +15,14 @@ CREATE TABLE IF NOT EXISTS public.catalog_items (
   name text NOT NULL,
   kind text NOT NULL CHECK (kind IN ('product', 'service')),
   category text NOT NULL,
+  short_description text,
   description text NOT NULL,
+  features jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(features) = 'array'),
+  image_url text,
   price_amount numeric(12, 2) CHECK (price_amount IS NULL OR price_amount >= 0),
   currency text NOT NULL DEFAULT 'INR' CHECK (currency IN ('INR', 'USD', 'EUR', 'GBP')),
   is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 

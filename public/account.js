@@ -19,6 +19,7 @@ async function apiRequest(url, options) {
     const error = new Error(result.error || "The request could not be completed.");
     error.status = response.status;
     if (result.fields) error.fields = result.fields;
+    if (result.canArchive) error.canArchive = true;
     throw error;
   }
   return result;
@@ -148,6 +149,29 @@ const SERVICE_META = {
   },
 };
 
+function isSafeImageUrl(url) {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function formatCatalogDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
+}
+
+function getServiceFeatures(item) {
+  if (Array.isArray(item.features) && item.features.length) return item.features;
+  return SERVICE_META[item.slug]?.benefits || ["Tailored architecture & delivery", "Reliable ongoing support", "Connected with your digital tools"];
+}
+
 function openProductDetailModal(item) {
   const modal = document.querySelector("#product-detail-modal");
   if (!modal) return;
@@ -170,17 +194,63 @@ function openProductDetailModal(item) {
   else modal.hidden = false;
 }
 
+function openServiceDetailModal(item) {
+  const modal = document.querySelector("#service-detail-modal");
+  if (!modal) {
+    window.location.assign(`/contact.html?product=${encodeURIComponent(item.name)}#contact-message`);
+    return;
+  }
+  modal.querySelector("[data-svc-detail-category]").textContent = item.category;
+  modal.querySelector("[data-svc-detail-title]").textContent = item.name;
+  modal.querySelector("[data-svc-detail-description]").textContent = item.description;
+  modal.querySelector("[data-svc-detail-slug]").textContent = `Service ID: ${item.slug}`;
+  const imgEl = modal.querySelector("[data-svc-detail-image]");
+  if (imgEl) {
+    if (isSafeImageUrl(item.image_url)) {
+      imgEl.src = item.image_url;
+      imgEl.alt = item.name;
+      imgEl.hidden = false;
+    } else {
+      imgEl.hidden = true;
+    }
+  }
+  const featList = modal.querySelector("[data-svc-detail-features]");
+  if (featList) {
+    featList.replaceChildren();
+    for (const f of getServiceFeatures(item)) {
+      addTextElement(featList, "li", "", f);
+    }
+  }
+  const enqLink = modal.querySelector("[data-svc-detail-enquire]");
+  if (enqLink) enqLink.href = `/contact.html?product=${encodeURIComponent(item.name)}#contact-message`;
+  const portalLink = modal.querySelector("[data-svc-detail-portal]");
+  if (portalLink) portalLink.href = `/portal.html?product=${encodeURIComponent(item.slug)}`;
+
+  if (typeof window.leoitOpenModal === "function") window.leoitOpenModal(modal);
+  else modal.hidden = false;
+}
+
 function buildProductCard(item) {
   const card = document.createElement("article");
   card.className = "product-card";
   card.dataset.productSlug = item.slug;
 
-  const visual = document.createElement("div");
-  visual.className = "product-card-visual";
-  const visualIcon = buildSvgIcon(["M12 2L3 7l9 5 9-5-9-5z", "M3 17l9 5 9-5", "M3 12l9 5 9-5"], 20);
-  visualIcon.style.color = "var(--blue)";
-  visual.append(visualIcon);
-  addTextElement(visual, "span", "product-visual-tag", item.category);
+  if (isSafeImageUrl(item.image_url)) {
+    const img = document.createElement("img");
+    img.className = "catalog-thumb";
+    img.src = item.image_url;
+    img.alt = item.name;
+    img.loading = "lazy";
+    card.append(img);
+  } else {
+    const visual = document.createElement("div");
+    visual.className = "product-card-visual";
+    const visualIcon = buildSvgIcon(["M12 2L3 7l9 5 9-5-9-5z", "M3 17l9 5 9-5", "M3 12l9 5 9-5"], 20);
+    visualIcon.style.color = "var(--blue)";
+    visual.append(visualIcon);
+    addTextElement(visual, "span", "product-visual-tag", item.category);
+    card.append(visual);
+  }
 
   const head = document.createElement("div");
   head.className = "product-card-head";
@@ -191,7 +261,7 @@ function buildProductCard(item) {
   title.textContent = item.name;
 
   const desc = document.createElement("p");
-  desc.textContent = item.description;
+  desc.textContent = item.short_description || item.description;
 
   const price = document.createElement("p");
   price.className = "product-price";
@@ -212,7 +282,7 @@ function buildProductCard(item) {
   quoteBtn.textContent = "Request a Quote";
 
   actions.append(detailsBtn, quoteBtn);
-  card.append(visual, head, title, desc, price, actions);
+  card.append(head, title, desc, price, actions);
   return card;
 }
 
@@ -220,39 +290,58 @@ function buildServiceCard(item) {
   const meta = SERVICE_META[item.slug] || {
     colorClass: "",
     paths: ["M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"],
-    benefits: ["Tailored architecture & delivery", "Reliable ongoing support", "Connected with your digital tools"],
   };
 
   const card = document.createElement("article");
   card.className = "service-card";
   card.dataset.serviceSlug = item.slug;
 
-  const badge = document.createElement("div");
-  badge.className = meta.colorClass ? `icon-badge ${meta.colorClass}` : "icon-badge";
-  badge.setAttribute("aria-hidden", "true");
-  badge.append(buildSvgIcon(meta.paths, 22));
+  if (isSafeImageUrl(item.image_url)) {
+    const img = document.createElement("img");
+    img.className = "catalog-thumb";
+    img.src = item.image_url;
+    img.alt = item.name;
+    img.loading = "lazy";
+    card.append(img);
+  } else {
+    const badge = document.createElement("div");
+    badge.className = meta.colorClass ? `icon-badge ${meta.colorClass}` : "icon-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.append(buildSvgIcon(meta.paths, 22));
+    card.append(badge);
+  }
 
+  addTextElement(card, "span", "product-category", item.category);
   const title = document.createElement("h3");
+  title.style.marginTop = "10px";
   title.textContent = item.name;
 
   const desc = document.createElement("p");
-  desc.textContent = item.description;
+  desc.textContent = item.short_description || item.description;
 
   const ul = document.createElement("ul");
   ul.className = "service-benefits";
-  for (const benefit of meta.benefits) {
+  for (const benefit of getServiceFeatures(item)) {
     addTextElement(ul, "li", "", benefit);
   }
 
   const actions = document.createElement("div");
   actions.className = "product-card-actions";
+  if (document.querySelector("#service-detail-modal")) {
+    const detailBtn = document.createElement("button");
+    detailBtn.type = "button";
+    detailBtn.className = "button button-outline button-sm";
+    detailBtn.textContent = "View Details";
+    detailBtn.addEventListener("click", () => openServiceDetailModal(item));
+    actions.append(detailBtn);
+  }
   const cta = document.createElement("a");
   cta.className = "button button-sm";
   cta.href = `/contact.html?product=${encodeURIComponent(item.name)}#contact-message`;
   cta.textContent = "Enquire Now →";
   actions.append(cta);
 
-  card.append(badge, title, desc, ul, actions);
+  card.append(title, desc, ul, actions);
   return card;
 }
 
@@ -290,13 +379,30 @@ async function initializeDynamicCatalogViews() {
     statCategories.forEach((el) => animateCounter(el, categories.length));
 
     if (servicesContainer) {
-      servicesContainer.replaceChildren();
-      for (const service of services) {
-        servicesContainer.append(buildServiceCard(service));
+      const svcSearch = document.querySelector("[data-service-search]");
+      const svcCatSelect = document.querySelector("[data-service-category-select]");
+      const svcEmpty = document.querySelector("[data-service-search-empty]");
+      const svcCategories = [...new Set(services.map((s) => s.category))].sort();
+      if (svcCatSelect) {
+        svcCatSelect.replaceChildren(new Option(`All categories (${svcCategories.length})`, "All"));
+        for (const cat of svcCategories) svcCatSelect.append(new Option(cat, cat));
       }
-      if (!services.length) {
-        addTextElement(servicesContainer, "p", "empty-state", "No active services available right now.");
-      }
+      const renderServices = () => {
+        const q = (svcSearch?.value || "").trim().toLowerCase();
+        const cat = svcCatSelect?.value || "All";
+        const filtered = services.filter((s) => {
+          const mCat = cat === "All" || s.category === cat;
+          const hay = `${s.name} ${s.category} ${s.short_description || ""} ${s.description} ${getServiceFeatures(s).join(" ")}`.toLowerCase();
+          return mCat && (!q || hay.includes(q));
+        });
+        servicesContainer.replaceChildren();
+        for (const service of filtered) servicesContainer.append(buildServiceCard(service));
+        if (svcEmpty) svcEmpty.hidden = filtered.length > 0;
+        else if (!filtered.length) addTextElement(servicesContainer, "p", "empty-state", "No active services available right now.");
+      };
+      svcSearch?.addEventListener("input", renderServices);
+      svcCatSelect?.addEventListener("change", renderServices);
+      renderServices();
     }
 
     if (catalogRoot) {
@@ -1148,7 +1254,7 @@ function initializeLogout() {
 }
 
 let confirmCallback = null;
-function openConfirmDialog(title, message, onConfirm) {
+function openConfirmDialog(title, message, onConfirm, confirmLabel = "Confirm") {
   const modal = document.querySelector("#admin-confirm-modal");
   if (!modal) {
     onConfirm();
@@ -1156,6 +1262,8 @@ function openConfirmDialog(title, message, onConfirm) {
   }
   modal.querySelector("[data-confirm-title]").textContent = title;
   modal.querySelector("[data-confirm-message]").textContent = message;
+  const okBtn = modal.querySelector("[data-confirm-accept]");
+  if (okBtn) okBtn.textContent = confirmLabel;
   confirmCallback = onConfirm;
   if (typeof window.leoitOpenModal === "function") window.leoitOpenModal(modal);
   else modal.hidden = false;
@@ -1701,9 +1809,57 @@ async function initializeAdmin() {
     };
     refreshDerivedViews();
 
-    // Module 2: Product Management (CRUD)
+    // Collapsible Create Form Toggles (Product & Service Management)
+    const setupCollapsibleCreate = ({ toggleSel, cancelSel, cardSel, formSel, resetSlug }) => {
+      const toggleBtn = document.querySelector(toggleSel);
+      const card = document.querySelector(cardSel);
+      const form = document.querySelector(formSel);
+      const cancelBtns = [...document.querySelectorAll(cancelSel)];
+      if (!toggleBtn || !card || !form) return () => {};
+
+      const close = () => {
+        card.hidden = true;
+        toggleBtn.setAttribute("aria-expanded", "false");
+        form.reset();
+        const formStatus = form.querySelector(".form-status");
+        if (formStatus) showStatus(formStatus, "", "");
+        if (typeof resetSlug === "function") resetSlug();
+      };
+      const open = () => {
+        card.hidden = false;
+        toggleBtn.setAttribute("aria-expanded", "true");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        form.querySelector("input, textarea, select")?.focus();
+      };
+      toggleBtn.addEventListener("click", () => (card.hidden ? open() : close()));
+      cancelBtns.forEach((btn) => btn.addEventListener("click", close));
+      return close;
+    };
+
+    const syncCategoryOptions = (selectEl, items) => {
+      if (!selectEl) return;
+      const current = selectEl.value || "all";
+      const cats = [...new Set(items.map((i) => i.category).filter(Boolean))].sort();
+      selectEl.replaceChildren(new Option(`All categories (${cats.length})`, "all"));
+      for (const c of cats) selectEl.append(new Option(c, c));
+      selectEl.value = cats.includes(current) ? current : "all";
+    };
+
+    const archiveCatalogItem = async (item, { onDone }) => {
+      showStatus(status, `Archiving ${item.name}…`, "loading");
+      const res = await apiRequest(`/api/catalog?slug=${encodeURIComponent(item.slug)}&archive=1`, { method: "DELETE" });
+      if (res.item) Object.assign(item, res.item);
+      else item.is_active = false;
+      refreshDerivedViews();
+      onDone();
+      showStatus(status, res.message || `Archived ${item.name}.`, "success");
+      notifyToast(`Archived ${item.name} (preserved history).`, "success");
+    };
+
+    // Module 2: Product Management (Collapsible Create + Full CRUD)
     const prodTbody = document.querySelector("[data-admin-products-tbody]");
     const prodSearch = document.querySelector("[data-admin-prod-search]");
+    const prodCatFilter = document.querySelector("[data-admin-prod-category]");
     const prodStatusFilter = document.querySelector("[data-admin-prod-status]");
     const prodPagination = document.querySelector("[data-admin-products-pagination]");
     let prodPage = 1;
@@ -1711,13 +1867,16 @@ async function initializeAdmin() {
 
     const renderProductsTable = () => {
       if (!prodTbody) return;
-      const q = (prodSearch?.value || "").trim().toLowerCase();
-      const act = prodStatusFilter?.value || "all";
       const products = catalogItems.filter((i) => i.kind === "product");
+      syncCategoryOptions(prodCatFilter, products);
+      const q = (prodSearch?.value || "").trim().toLowerCase();
+      const cat = prodCatFilter?.value || "all";
+      const act = prodStatusFilter?.value || "all";
       const filtered = products.filter((item) => {
         const mQ = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.slug.toLowerCase().includes(q);
+        const mC = cat === "all" || item.category === cat;
         const mA = act === "all" || (act === "active" ? item.is_active : !item.is_active);
-        return mQ && mA;
+        return mQ && mC && mA;
       });
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / PROD_PAGE_SIZE));
@@ -1729,7 +1888,7 @@ async function initializeAdmin() {
       if (!pageItems.length) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 5;
+        td.colSpan = 7;
         td.textContent = "No products match the current filters.";
         tr.append(td);
         prodTbody.append(tr);
@@ -1737,9 +1896,25 @@ async function initializeAdmin() {
 
       for (const item of pageItems) {
         const tr = document.createElement("tr");
+
         const tdName = document.createElement("td");
-        addTextElement(tdName, "strong", "", item.name);
-        addTextElement(tdName, "div", "enquiry-date", `${item.category} · ${item.slug}`);
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "table-item-cell";
+        if (isSafeImageUrl(item.image_url)) {
+          const thumb = document.createElement("img");
+          thumb.className = "table-thumb";
+          thumb.src = item.image_url;
+          thumb.alt = "";
+          nameWrap.append(thumb);
+        }
+        const nameMeta = document.createElement("div");
+        addTextElement(nameMeta, "strong", "", item.name);
+        addTextElement(nameMeta, "div", "enquiry-date", item.slug);
+        nameWrap.append(nameMeta);
+        tdName.append(nameWrap);
+
+        const tdCat = document.createElement("td");
+        addTextElement(tdCat, "span", "product-category", item.category);
 
         const tdPrice = document.createElement("td");
         const priceInput = document.createElement("input");
@@ -1748,6 +1923,7 @@ async function initializeAdmin() {
         priceInput.step = "0.01";
         priceInput.value = item.price_amount === null ? "" : String(item.price_amount);
         priceInput.placeholder = "Quote";
+        priceInput.style.maxWidth = "115px";
         priceInput.setAttribute("aria-label", `Price for ${item.name}`);
         tdPrice.append(priceInput);
 
@@ -1765,14 +1941,18 @@ async function initializeAdmin() {
         activeBox.type = "checkbox";
         activeBox.checked = Boolean(item.is_active);
         activeBox.setAttribute("aria-label", `Active visibility for ${item.name}`);
-        const activeSpan = addTextElement(activeLabel, "span", "status-pill", item.is_active ? "Active" : "Hidden");
+        const activeSpan = addTextElement(activeLabel, "span", "status-pill", item.is_active ? "Active" : "Inactive");
         activeSpan.dataset.status = item.is_active ? "active" : "hidden";
         activeBox.addEventListener("change", () => {
-          activeSpan.textContent = activeBox.checked ? "Active" : "Hidden";
+          activeSpan.textContent = activeBox.checked ? "Active" : "Inactive";
           activeSpan.dataset.status = activeBox.checked ? "active" : "hidden";
         });
         activeLabel.append(activeBox, activeSpan);
         tdActive.append(activeLabel);
+
+        const tdDate = document.createElement("td");
+        tdDate.className = "enquiry-date";
+        tdDate.textContent = formatCatalogDate(item.created_at || item.updated_at);
 
         const tdAction = document.createElement("td");
         tdAction.style.whiteSpace = "nowrap";
@@ -1783,12 +1963,18 @@ async function initializeAdmin() {
         editBtn.textContent = "Edit";
         editBtn.style.marginRight = "6px";
         editBtn.addEventListener("click", () => {
-          const editModal = document.querySelector("#admin-edit-modal");
-          const editForm = editModal?.querySelector("[data-admin-edit-form]");
+          const editModal = document.querySelector("#admin-edit-product-modal");
+          const editForm = editModal?.querySelector("[data-admin-edit-product-form]");
           if (!editModal || !editForm) return;
+          editForm.querySelector('[name="original_slug"]').value = item.slug;
           editForm.querySelector('[name="slug"]').value = item.slug;
           editForm.querySelector('[name="name"]').value = item.name;
           editForm.querySelector('[name="category"]').value = item.category;
+          editForm.querySelector('[name="price_amount"]').value = item.price_amount === null ? "" : String(item.price_amount);
+          editForm.querySelector('[name="currency"]').value = item.currency || "INR";
+          editForm.querySelector('[name="is_active"]').value = String(Boolean(item.is_active));
+          editForm.querySelector('[name="image_url"]').value = item.image_url || "";
+          editForm.querySelector('[name="short_description"]').value = item.short_description || "";
           editForm.querySelector('[name="description"]').value = item.description;
           if (typeof window.leoitOpenModal === "function") window.leoitOpenModal(editModal);
           else editModal.hidden = false;
@@ -1824,6 +2010,7 @@ async function initializeAdmin() {
               const res = await apiRequest("/api/catalog", { method: "PATCH", body: JSON.stringify(payload) });
               Object.assign(item, res.item);
               refreshDerivedViews();
+              renderProductsTable();
               showStatus(status, `Saved updates for ${item.name}.`, "success");
               notifyToast(`Saved ${item.name}.`, "success");
             } catch (error) {
@@ -1835,7 +2022,7 @@ async function initializeAdmin() {
           };
 
           if (item.is_active && !activeBox.checked) {
-            openConfirmDialog("Hide product?", `Hiding "${item.name}" removes it from the public website. Continue?`, performSave);
+            openConfirmDialog("Deactivate product?", `Deactivating "${item.name}" hides it from the public website. Continue?`, performSave, "Deactivate");
           } else {
             performSave();
           }
@@ -1848,7 +2035,7 @@ async function initializeAdmin() {
         delBtn.addEventListener("click", () => {
           openConfirmDialog(
             "Delete product?",
-            `Permanently delete "${item.name}" (${item.slug})? Items referenced by enquiries cannot be deleted and should be hidden instead.`,
+            `Are you sure you want to delete "${item.name}" (${item.slug})? Linked enquiries will be protected automatically.`,
             async () => {
               delBtn.disabled = true;
               try {
@@ -1860,16 +2047,26 @@ async function initializeAdmin() {
                 showStatus(status, `Deleted ${item.name}.`, "success");
                 notifyToast(`Deleted ${item.name}.`, "success");
               } catch (error) {
-                showStatus(status, error.message, "error");
-                notifyToast(error.message, "error");
                 delBtn.disabled = false;
+                if (error.canArchive) {
+                  openConfirmDialog(
+                    "Archive instead of deleting?",
+                    `"${item.name}" has linked customer enquiries or profiles. Archive (deactivate) it now so historical records stay intact?`,
+                    () => archiveCatalogItem(item, { onDone: renderProductsTable }).catch((e) => showStatus(status, e.message, "error")),
+                    "Archive Product",
+                  );
+                } else {
+                  showStatus(status, error.message, "error");
+                  notifyToast(error.message, "error");
+                }
               }
             },
+            "Confirm Delete",
           );
         });
 
         tdAction.append(editBtn, saveBtn, delBtn);
-        tr.append(tdName, tdPrice, tdCurrency, tdActive, tdAction);
+        tr.append(tdName, tdCat, tdPrice, tdCurrency, tdActive, tdDate, tdAction);
         prodTbody.append(tr);
       }
 
@@ -1895,44 +2092,91 @@ async function initializeAdmin() {
       }
     };
     prodSearch?.addEventListener("input", () => { prodPage = 1; renderProductsTable(); });
+    prodCatFilter?.addEventListener("change", () => { prodPage = 1; renderProductsTable(); });
     prodStatusFilter?.addEventListener("change", () => { prodPage = 1; renderProductsTable(); });
     renderProductsTable();
 
-    // Module 3: Service Management (Dedicated CRUD)
+    // Module 3: Service Management (Collapsible Create + Full CRUD + Pagination)
     const svcTbody = document.querySelector("[data-admin-services-tbody]");
     const svcSearch = document.querySelector("[data-admin-svc-search]");
+    const svcCatFilter = document.querySelector("[data-admin-svc-category]");
     const svcStatusFilter = document.querySelector("[data-admin-svc-status]");
+    const svcPagination = document.querySelector("[data-admin-services-pagination]");
+    let svcPage = 1;
+    const SVC_PAGE_SIZE = 10;
+
     const renderServicesTable = () => {
       if (!svcTbody) return;
+      const allServices = catalogItems.filter((i) => i.kind === "service");
+      syncCategoryOptions(svcCatFilter, allServices);
       const q = (svcSearch?.value || "").trim().toLowerCase();
+      const cat = svcCatFilter?.value || "all";
       const act = svcStatusFilter?.value || "all";
-      const services = catalogItems.filter((i) => i.kind === "service").filter((item) => {
-        const mQ = !q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q);
+      const filtered = allServices.filter((item) => {
+        const mQ = !q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q) || item.slug.toLowerCase().includes(q);
+        const mC = cat === "all" || item.category === cat;
         const mA = act === "all" || (act === "active" ? item.is_active : !item.is_active);
-        return mQ && mA;
+        return mQ && mC && mA;
       });
+      const totalPages = Math.max(1, Math.ceil(filtered.length / SVC_PAGE_SIZE));
+      if (svcPage > totalPages) svcPage = totalPages;
+      const start = (svcPage - 1) * SVC_PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + SVC_PAGE_SIZE);
+
       svcTbody.replaceChildren();
-      if (!services.length) {
+      if (!pageItems.length) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 4;
+        td.colSpan = 6;
         td.textContent = "No services match the current filters.";
         tr.append(td);
         svcTbody.append(tr);
-        return;
       }
-      for (const svc of services) {
+
+      for (const svc of pageItems) {
         const tr = document.createElement("tr");
+
         const tdName = document.createElement("td");
-        addTextElement(tdName, "strong", "", svc.name);
-        addTextElement(tdName, "div", "enquiry-date", svc.description);
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "table-item-cell";
+        if (isSafeImageUrl(svc.image_url)) {
+          const thumb = document.createElement("img");
+          thumb.className = "table-thumb";
+          thumb.src = svc.image_url;
+          thumb.alt = "";
+          nameWrap.append(thumb);
+        }
+        const nameMeta = document.createElement("div");
+        addTextElement(nameMeta, "strong", "", svc.name);
+        addTextElement(nameMeta, "div", "enquiry-date", svc.slug);
+        nameWrap.append(nameMeta);
+        tdName.append(nameWrap);
 
         const tdCat = document.createElement("td");
         addTextElement(tdCat, "span", "product-category", svc.category);
 
+        const tdDesc = document.createElement("td");
+        tdDesc.textContent = (svc.short_description || svc.description).slice(0, 120);
+
         const tdActive = document.createElement("td");
-        const pill = addTextElement(tdActive, "span", "status-pill", svc.is_active ? "Active" : "Hidden");
+        const activeLabel = document.createElement("label");
+        activeLabel.className = "active-toggle";
+        const activeBox = document.createElement("input");
+        activeBox.type = "checkbox";
+        activeBox.checked = Boolean(svc.is_active);
+        activeBox.setAttribute("aria-label", `Active visibility for ${svc.name}`);
+        const pill = addTextElement(activeLabel, "span", "status-pill", svc.is_active ? "Active" : "Inactive");
         pill.dataset.status = svc.is_active ? "active" : "hidden";
+        activeBox.addEventListener("change", () => {
+          pill.textContent = activeBox.checked ? "Active" : "Inactive";
+          pill.dataset.status = activeBox.checked ? "active" : "hidden";
+        });
+        activeLabel.append(activeBox, pill);
+        tdActive.append(activeLabel);
+
+        const tdDate = document.createElement("td");
+        tdDate.className = "enquiry-date";
+        tdDate.textContent = formatCatalogDate(svc.created_at || svc.updated_at);
 
         const tdAction = document.createElement("td");
         tdAction.style.whiteSpace = "nowrap";
@@ -1943,26 +2187,31 @@ async function initializeAdmin() {
         editBtn.textContent = "Edit";
         editBtn.style.marginRight = "6px";
         editBtn.addEventListener("click", () => {
-          const editModal = document.querySelector("#admin-edit-modal");
-          const editForm = editModal?.querySelector("[data-admin-edit-form]");
+          const editModal = document.querySelector("#admin-edit-service-modal");
+          const editForm = editModal?.querySelector("[data-admin-edit-service-form]");
           if (!editModal || !editForm) return;
+          editForm.querySelector('[name="original_slug"]').value = svc.slug;
           editForm.querySelector('[name="slug"]').value = svc.slug;
           editForm.querySelector('[name="name"]').value = svc.name;
           editForm.querySelector('[name="category"]').value = svc.category;
+          editForm.querySelector('[name="is_active"]').value = String(Boolean(svc.is_active));
+          editForm.querySelector('[name="image_url"]').value = svc.image_url || "";
+          editForm.querySelector('[name="short_description"]').value = svc.short_description || "";
           editForm.querySelector('[name="description"]').value = svc.description;
+          editForm.querySelector('[name="features"]').value = Array.isArray(svc.features) ? svc.features.join("\n") : "";
           if (typeof window.leoitOpenModal === "function") window.leoitOpenModal(editModal);
           else editModal.hidden = false;
         });
 
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "button button-sm";
-        toggleBtn.textContent = svc.is_active ? "Hide" : "Activate";
-        toggleBtn.style.marginRight = "6px";
-        toggleBtn.addEventListener("click", async () => {
-          const nextActive = !svc.is_active;
-          const runToggle = async () => {
-            toggleBtn.disabled = true;
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "button button-sm";
+        saveBtn.textContent = "Save";
+        saveBtn.style.marginRight = "6px";
+        saveBtn.addEventListener("click", () => {
+          const nextActive = activeBox.checked;
+          const performSave = async () => {
+            saveBtn.disabled = true;
             try {
               const res = await apiRequest("/api/catalog", {
                 method: "PATCH",
@@ -1971,19 +2220,19 @@ async function initializeAdmin() {
               Object.assign(svc, res.item);
               refreshDerivedViews();
               renderServicesTable();
-              showStatus(status, `Updated ${svc.name} visibility.`, "success");
-              notifyToast(`Service ${svc.is_active ? "activated" : "hidden"}.`, "success");
+              showStatus(status, `Saved ${svc.name} visibility.`, "success");
+              notifyToast(`Service ${svc.is_active ? "activated" : "deactivated"}.`, "success");
             } catch (error) {
               showStatus(status, error.message, "error");
               notifyToast(error.message, "error");
             } finally {
-              toggleBtn.disabled = false;
+              saveBtn.disabled = false;
             }
           };
-          if (!nextActive) {
-            openConfirmDialog("Hide service?", `Hiding "${svc.name}" removes it from the public Services page. Continue?`, runToggle);
+          if (svc.is_active && !nextActive) {
+            openConfirmDialog("Deactivate service?", `Deactivating "${svc.name}" hides it from the public Services page. Continue?`, performSave, "Deactivate");
           } else {
-            runToggle();
+            performSave();
           }
         });
 
@@ -1992,60 +2241,109 @@ async function initializeAdmin() {
         delBtn.className = "button button-danger button-sm";
         delBtn.textContent = "Delete";
         delBtn.addEventListener("click", () => {
-          openConfirmDialog("Delete service?", `Permanently delete "${svc.name}" (${svc.slug})?`, async () => {
-            delBtn.disabled = true;
-            try {
-              await apiRequest(`/api/catalog?slug=${encodeURIComponent(svc.slug)}`, { method: "DELETE" });
-              const idx = catalogItems.findIndex((i) => i.slug === svc.slug);
-              if (idx >= 0) catalogItems.splice(idx, 1);
-              refreshDerivedViews();
-              renderServicesTable();
-              showStatus(status, `Deleted ${svc.name}.`, "success");
-              notifyToast(`Deleted ${svc.name}.`, "success");
-            } catch (error) {
-              showStatus(status, error.message, "error");
-              notifyToast(error.message, "error");
-              delBtn.disabled = false;
-            }
-          });
+          openConfirmDialog(
+            "Delete service?",
+            `Are you sure you want to delete "${svc.name}" (${svc.slug})? Linked enquiries will be protected automatically.`,
+            async () => {
+              delBtn.disabled = true;
+              try {
+                await apiRequest(`/api/catalog?slug=${encodeURIComponent(svc.slug)}`, { method: "DELETE" });
+                const idx = catalogItems.findIndex((i) => i.slug === svc.slug);
+                if (idx >= 0) catalogItems.splice(idx, 1);
+                refreshDerivedViews();
+                renderServicesTable();
+                showStatus(status, `Deleted ${svc.name}.`, "success");
+                notifyToast(`Deleted ${svc.name}.`, "success");
+              } catch (error) {
+                delBtn.disabled = false;
+                if (error.canArchive) {
+                  openConfirmDialog(
+                    "Archive instead of deleting?",
+                    `"${svc.name}" has linked customer enquiries or profiles. Archive (deactivate) it now so historical records stay intact?`,
+                    () => archiveCatalogItem(svc, { onDone: renderServicesTable }).catch((e) => showStatus(status, e.message, "error")),
+                    "Archive Service",
+                  );
+                } else {
+                  showStatus(status, error.message, "error");
+                  notifyToast(error.message, "error");
+                }
+              }
+            },
+            "Confirm Delete",
+          );
         });
 
-        tdAction.append(editBtn, toggleBtn, delBtn);
-        tr.append(tdName, tdCat, tdActive, tdAction);
+        tdAction.append(editBtn, saveBtn, delBtn);
+        tr.append(tdName, tdCat, tdDesc, tdActive, tdDate, tdAction);
         svcTbody.append(tr);
       }
+
+      if (svcPagination) {
+        svcPagination.replaceChildren();
+        if (filtered.length > SVC_PAGE_SIZE) {
+          addTextElement(svcPagination, "span", "pagination-info", `Page ${svcPage} of ${totalPages} (${filtered.length} services)`);
+          const prev = document.createElement("button");
+          prev.type = "button";
+          prev.className = "button button-outline button-sm";
+          prev.textContent = "Previous";
+          prev.disabled = svcPage <= 1;
+          prev.addEventListener("click", () => { svcPage -= 1; renderServicesTable(); });
+          const next = document.createElement("button");
+          next.type = "button";
+          next.className = "button button-outline button-sm";
+          next.textContent = "Next";
+          next.disabled = svcPage >= totalPages;
+          next.addEventListener("click", () => { svcPage += 1; renderServicesTable(); });
+          svcPagination.append(prev, next);
+        }
+      }
     };
-    svcSearch?.addEventListener("input", renderServicesTable);
-    svcStatusFilter?.addEventListener("change", renderServicesTable);
+    svcSearch?.addEventListener("input", () => { svcPage = 1; renderServicesTable(); });
+    svcCatFilter?.addEventListener("change", () => { svcPage = 1; renderServicesTable(); });
+    svcStatusFilter?.addEventListener("change", () => { svcPage = 1; renderServicesTable(); });
     renderServicesTable();
 
-    // Shared Edit Catalog Modal handler (Products & Services)
-    const editForm = document.querySelector("[data-admin-edit-form]");
-    const editModal = document.querySelector("#admin-edit-modal");
-    if (editForm && editModal) {
-      editForm.addEventListener("submit", async (event) => {
+    // Product Edit Modal handler (Full fields + safe slug rename)
+    const prodEditModal = document.querySelector("#admin-edit-product-modal");
+    const prodEditForm = prodEditModal?.querySelector("[data-admin-edit-product-form]");
+    if (prodEditForm && prodEditModal) {
+      prodEditForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const fd = new FormData(editForm);
-        const slug = String(fd.get("slug") || "");
+        const fd = new FormData(prodEditForm);
+        const originalSlug = String(fd.get("original_slug") || "").trim();
+        const priceRaw = String(fd.get("price_amount") || "").trim();
+        let priceAmount = null;
+        if (priceRaw !== "") {
+          priceAmount = Number(priceRaw);
+          if (!Number.isFinite(priceAmount) || priceAmount < 0) {
+            showStatus(status, "Enter a valid non-negative price, or leave blank for Quote.", "error");
+            return;
+          }
+        }
         const payload = {
-          slug,
+          original_slug: originalSlug,
+          slug: String(fd.get("slug") || "").trim().toLowerCase(),
           name: String(fd.get("name") || "").trim(),
           category: String(fd.get("category") || "").trim(),
+          price_amount: priceAmount,
+          currency: String(fd.get("currency") || "INR"),
+          is_active: String(fd.get("is_active")) === "true",
+          image_url: String(fd.get("image_url") || "").trim() || null,
+          short_description: String(fd.get("short_description") || "").trim() || null,
           description: String(fd.get("description") || "").trim(),
         };
-        const btn = editForm.querySelector('[type="submit"]');
+        const btn = prodEditForm.querySelector('[type="submit"]');
         btn.disabled = true;
         showStatus(status, `Updating ${payload.name}…`, "loading");
         try {
           const res = await apiRequest("/api/catalog", { method: "PATCH", body: JSON.stringify(payload) });
-          const target = catalogItems.find((i) => i.slug === slug);
+          const target = catalogItems.find((i) => i.slug === originalSlug);
           if (target && res.item) Object.assign(target, res.item);
           refreshDerivedViews();
           renderProductsTable();
-          renderServicesTable();
-          if (typeof window.leoitCloseModal === "function") window.leoitCloseModal(editModal);
-          else editModal.hidden = true;
-          showStatus(status, `Updated details for ${res.item.name}.`, "success");
+          if (typeof window.leoitCloseModal === "function") window.leoitCloseModal(prodEditModal);
+          else prodEditModal.hidden = true;
+          showStatus(status, `Updated ${res.item.name}.`, "success");
           notifyToast(`Updated ${res.item.name}.`, "success");
         } catch (error) {
           showStatus(status, error.message, "error");
@@ -2056,13 +2354,70 @@ async function initializeAdmin() {
       });
     }
 
-    // Create Product & Create Service Forms
-    for (const selector of ["[data-admin-create-product]", "[data-admin-create-service]"]) {
-      const form = document.querySelector(selector);
+    // Service Edit Modal handler (Full fields + features + safe slug rename)
+    const svcEditModal = document.querySelector("#admin-edit-service-modal");
+    const svcEditForm = svcEditModal?.querySelector("[data-admin-edit-service-form]");
+    if (svcEditForm && svcEditModal) {
+      svcEditForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fd = new FormData(svcEditForm);
+        const originalSlug = String(fd.get("original_slug") || "").trim();
+        const featuresList = String(fd.get("features") || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        const payload = {
+          original_slug: originalSlug,
+          slug: String(fd.get("slug") || "").trim().toLowerCase(),
+          name: String(fd.get("name") || "").trim(),
+          category: String(fd.get("category") || "").trim(),
+          is_active: String(fd.get("is_active")) === "true",
+          image_url: String(fd.get("image_url") || "").trim() || null,
+          short_description: String(fd.get("short_description") || "").trim() || null,
+          description: String(fd.get("description") || "").trim(),
+          features: featuresList,
+        };
+        const btn = svcEditForm.querySelector('[type="submit"]');
+        btn.disabled = true;
+        showStatus(status, `Updating ${payload.name}…`, "loading");
+        try {
+          const res = await apiRequest("/api/catalog", { method: "PATCH", body: JSON.stringify(payload) });
+          const target = catalogItems.find((i) => i.slug === originalSlug);
+          if (target && res.item) Object.assign(target, res.item);
+          refreshDerivedViews();
+          renderServicesTable();
+          if (typeof window.leoitCloseModal === "function") window.leoitCloseModal(svcEditModal);
+          else svcEditModal.hidden = true;
+          showStatus(status, `Updated ${res.item.name}.`, "success");
+          notifyToast(`Updated ${res.item.name}.`, "success");
+        } catch (error) {
+          showStatus(status, error.message, "error");
+          notifyToast(error.message, "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    // Collapsible Create Product & Create Service Forms
+    for (const cfg of [
+      {
+        toggleSel: "[data-toggle-create-product]",
+        cancelSel: "[data-cancel-create-product]",
+        cardSel: "[data-create-product-card]",
+        formSel: "[data-admin-create-product]",
+      },
+      {
+        toggleSel: "[data-toggle-create-service]",
+        cancelSel: "[data-cancel-create-service]",
+        cardSel: "[data-create-service-card]",
+        formSel: "[data-admin-create-service]",
+      },
+    ]) {
+      const form = document.querySelector(cfg.formSel);
       if (!form) continue;
       const resetSlug = wireAutoSlug(form);
+      const closeCard = setupCollapsibleCreate({ ...cfg, resetSlug });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
+        const formStatus = form.querySelector(".form-status");
         const formData = new FormData(form);
         const kind = String(formData.get("kind") || "product");
         const priceRaw = String(formData.get("price_amount") || "").trim();
@@ -2070,34 +2425,41 @@ async function initializeAdmin() {
         if (kind === "product" && priceRaw !== "") {
           priceAmount = Number(priceRaw);
           if (!Number.isFinite(priceAmount) || priceAmount < 0) {
-            showStatus(status, "Enter a valid non-negative price, or leave it blank for a quote.", "error");
+            showStatus(formStatus, "Enter a valid non-negative price, or leave blank for Request a Quote.", "error");
             return;
           }
         }
+        const featuresRaw = String(formData.get("features") || "");
         const payload = {
           slug: String(formData.get("slug") || "").trim().toLowerCase(),
           name: String(formData.get("name") || "").trim(),
           kind,
           category: String(formData.get("category") || "").trim(),
+          short_description: String(formData.get("short_description") || "").trim() || null,
           description: String(formData.get("description") || "").trim(),
+          image_url: String(formData.get("image_url") || "").trim() || null,
           price_amount: priceAmount,
           currency: String(formData.get("currency") || "INR"),
-          is_active: true,
+          is_active: String(formData.get("is_active") ?? "true") === "true",
+          ...(kind === "service"
+            ? { features: featuresRaw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) }
+            : {}),
         };
         const btn = form.querySelector('[type="submit"]');
         btn.disabled = true;
-        showStatus(status, `Adding ${kind}…`, "loading");
+        showStatus(formStatus, `Saving ${kind}…`, "loading");
+        showStatus(status, `Saving ${kind}…`, "loading");
         try {
           const created = await apiRequest("/api/catalog", { method: "POST", body: JSON.stringify(payload) });
           catalogItems.unshift(created.item);
           refreshDerivedViews();
           renderProductsTable();
           renderServicesTable();
-          form.reset();
-          resetSlug();
+          closeCard();
           showStatus(status, `Added ${created.item.name} to catalog.`, "success");
           notifyToast(`Added ${created.item.name}.`, "success");
         } catch (error) {
+          showStatus(formStatus, error.message, "error");
           showStatus(status, error.message, "error");
           notifyToast(error.message, "error");
         } finally {

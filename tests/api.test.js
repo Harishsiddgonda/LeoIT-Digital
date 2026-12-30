@@ -918,3 +918,109 @@ test("QA regression fixes: safe JSON parsing, admin avatar refresh, security hea
   assert.match(serverJs, /url = new URL/);
   assert.match(vercelJson, /Permissions-Policy/);
 });
+
+test("catalog API supports features, image_url validation, slug rename, and safe archival", async () => {
+  let capturedInsert = null;
+  let capturedUpdate = null;
+
+  await withSupabaseMocks({
+    getAuthContext: async () => ({ profile: { role: "super_admin" } }),
+    createAdminClient: () => ({
+      from() { return this; },
+      insert(row) { capturedInsert = row; return this; },
+      update(upd) { capturedUpdate = upd; return this; },
+      delete() { return this; },
+      eq(col, val) { this.lastEq = [col, val]; return this; },
+      select() { return this; },
+      single: async function () {
+        return { data: { ...capturedInsert }, error: null };
+      },
+      maybeSingle: async function () {
+        if (this.lastEq && this.lastEq[1] === "linked-item" && !capturedUpdate) {
+          return { data: null, error: { code: "23503" } };
+        }
+        return { data: { slug: capturedUpdate?.slug || "svc-demo", kind: "service", name: "Svc Demo", is_active: capturedUpdate?.is_active ?? true }, error: null };
+      },
+    }),
+  }, "api/catalog.js", async (handler) => {
+    // Reject javascript: image URL
+    const badImg = createResponse();
+    await handler({
+      method: "POST",
+      body: {
+        slug: "bad-img-prod",
+        name: "Bad Img",
+        kind: "product",
+        category: "Web",
+        description: "Test",
+        image_url: "javascript:alert(1)",
+      },
+    }, badImg);
+    assert.equal(badImg.statusCode, 400);
+
+    // Create service with features + image_url
+    const svcRes = createResponse();
+    await handler({
+      method: "POST",
+      body: {
+        slug: "qa-svc",
+        name: "QA Service",
+        kind: "service",
+        category: "Quality",
+        short_description: "Short summary",
+        description: "Full description",
+        features: ["Feature A", "Feature B"],
+        image_url: "https://example.com/service.png",
+        price_amount: 999,
+      },
+    }, svcRes);
+    assert.equal(svcRes.statusCode, 201);
+    assert.equal(capturedInsert.price_amount, null);
+    assert.deepEqual(capturedInsert.features, ["Feature A", "Feature B"]);
+
+    // Rename slug via original_slug
+    const renameRes = createResponse();
+    await handler({
+      method: "PATCH",
+      body: { original_slug: "qa-svc", slug: "qa-svc-renamed", name: "QA Service v2" },
+    }, renameRes);
+    assert.equal(renameRes.statusCode, 200);
+    assert.equal(capturedUpdate.slug, "qa-svc-renamed");
+
+    // Archive via DELETE ?archive=1
+    const archRes = createResponse();
+    await handler({ method: "DELETE", query: { slug: "qa-svc-renamed", archive: "1" } }, archRes);
+    assert.equal(archRes.statusCode, 200);
+    assert.equal(archRes.body.archived, true);
+    assert.equal(capturedUpdate.is_active, false);
+
+    // FK delete returns 409 with canArchive: true
+    capturedUpdate = null;
+    const fkRes = createResponse();
+    await handler({ method: "DELETE", query: { slug: "linked-item" } }, fkRes);
+    assert.equal(fkRes.statusCode, 409);
+    assert.equal(fkRes.body.canArchive, true);
+  });
+});
+
+test("Product and Service Management forms start hidden with collapsible buttons and full modals", () => {
+  const rootDir = path.resolve(__dirname, "..");
+  const adminHtml = fs.readFileSync(path.join(rootDir, "public", "admin.html"), "utf8");
+  const servicesHtml = fs.readFileSync(path.join(rootDir, "public", "services.html"), "utf8");
+  const accountJs = fs.readFileSync(path.join(rootDir, "public", "account.js"), "utf8");
+
+  assert.match(adminHtml, /data-create-product-card hidden/);
+  assert.match(adminHtml, /data-toggle-create-product[^>]*>\+ Add New Product</);
+  assert.match(adminHtml, /data-create-service-card hidden/);
+  assert.match(adminHtml, /data-toggle-create-service[^>]*>\+ Add New Service</);
+  assert.match(adminHtml, /data-admin-prod-category/);
+  assert.match(adminHtml, /data-admin-svc-category/);
+  assert.match(adminHtml, /data-admin-services-pagination/);
+  assert.match(adminHtml, /id="admin-edit-product-modal"/);
+  assert.match(adminHtml, /id="admin-edit-service-modal"/);
+  assert.match(servicesHtml, /data-service-search/);
+  assert.match(servicesHtml, /data-service-category-select/);
+  assert.match(servicesHtml, /id="service-detail-modal"/);
+  assert.match(accountJs, /archiveCatalogItem/);
+  assert.match(accountJs, /openServiceDetailModal/);
+});
